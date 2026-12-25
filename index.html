@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="매일재활">
+<meta name="theme-color" content="#F4F7F6">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>매일재활</title>
+<style>
+:root{
+  --bg:#F4F7F6; --card:#FFFFFF; --ink:#13212B; --sub:#4A5B68; --line:#D5DEE3;
+  --main:#0B6B66; --main-ink:#FFFFFF; --main-soft:#E0F0EE;
+  --warm:#C2410C; --warm-soft:#FDEBDD; --warn:#B42318; --warn-soft:#FDECEA;
+  --ok:#17663A; --ok-soft:#E3F3E8;
+  --fs:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+h1,h2,h3,p{margin:0}
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+.h1{font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
+.h2{font-size:1.2rem;font-weight:800}
+.sub{color:var(--sub)}
+.small{font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;padding:12px 16px;
+  border-radius:16px;font-weight:800;font-size:1.1rem;border:2px solid var(--main);color:var(--main);background:#fff;text-align:center}
+.btn.main{background:var(--main);color:var(--main-ink)}
+.btn.big{min-height:92px;font-size:1.5rem;border-radius:22px}
+.btn.warn{border-color:var(--warn);color:var(--warn)}
+.btn.quiet{border-color:var(--line);color:var(--ink)}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.mt{margin-top:14px}.mt2{margin-top:22px}
+.tag{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:800;font-size:.85rem;background:var(--main-soft);color:var(--main)}
+.tag.warm{background:var(--warm-soft);color:var(--warm)}
+/* tab bar */
+#tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+  padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center;z-index:5}
+#tabs[hidden]{display:none}
+#tabs .in{display:flex;width:100%;max-width:560px}
+#tabs button{flex:1;min-height:62px;border-radius:14px;font-weight:800;font-size:.95rem;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#tabs button[aria-current="page"]{color:var(--main);background:var(--main-soft)}
+#tabs svg{width:26px;height:26px}
+/* week */
+.week{display:flex;justify-content:space-between;gap:4px;margin-top:12px}
+.day{flex:1;text-align:center;font-weight:700;font-size:.8rem;color:var(--sub)}
+.dot{width:100%;aspect-ratio:1;max-width:44px;margin:4px auto 0;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;color:transparent;background:#fff}
+.dot.done{background:var(--main);border-color:var(--main);color:#fff}
+.dot.part{border-color:var(--main);color:var(--main)}
+.dot.today{box-shadow:0 0 0 3px var(--warm-soft);border-color:var(--warm)}
+.dot.done.today{border-color:var(--main)}
+.seg{display:flex;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.seg button{flex:1;min-height:60px;font-weight:800;padding:6px 4px;font-size:1rem;color:var(--sub)}
+.seg button[aria-pressed="true"]{background:var(--main);color:#fff}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.list li:first-child{border-top:0}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--main-soft);color:var(--main);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.check{display:flex;gap:12px;align-items:flex-start;padding:14px;border:2px solid var(--line);border-radius:16px;background:#fff;margin-top:10px;width:100%;text-align:left;font-weight:700}
+.check .box{flex:none;width:34px;height:34px;border-radius:10px;border:2px solid var(--sub);display:flex;align-items:center;justify-content:center;font-weight:900;color:transparent}
+.check[aria-pressed="true"]{border-color:var(--main);background:var(--main-soft)}
+.check[aria-pressed="true"] .box{background:var(--main);border-color:var(--main);color:#fff}
+.note{border-left:6px solid var(--warn);background:var(--warn-soft);padding:14px;border-radius:12px;margin-top:14px}
+.note.info{border-color:var(--main);background:var(--main-soft)}
+.note.warm{border-color:var(--warm);background:var(--warm-soft)}
+details{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden}
+summary{list-style:none;padding:18px;font-weight:800;font-size:1.05rem;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:64px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:var(--main);font-weight:900;flex:none}
+details[open] summary::after{content:"－"}
+details .body{padding:0 18px 18px}
+details .body p,details .body li{margin-top:8px}
+details .body ul{margin:0;padding-left:1.1em}
+/* player */
+.ptop{display:flex;align-items:center;gap:10px}
+.ptop .x{flex:none;min-width:64px;min-height:56px;border-radius:14px;border:2px solid var(--line);font-weight:800;background:#fff;padding:0 12px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--main);border-radius:99px;transition:width .3s}
+.stage{background:#fff;border:1px solid var(--line);border-radius:20px;margin-top:12px;overflow:hidden;position:relative}
+.stage svg{display:block;width:100%;height:auto;max-height:38vh;max-height:38dvh}
+.badge{position:absolute;left:12px;top:12px;background:rgba(19,33,43,.86);color:#fff;border-radius:999px;padding:4px 14px;font-weight:800;font-size:.85rem}
+.cap{margin-top:12px;text-align:center}
+.cap .phase{font-size:2.1rem;font-weight:900;line-height:1.2;min-height:1.2em;color:var(--main)}
+.cap .count{font-size:1.5rem;font-weight:800;margin-top:2px;min-height:1.5em;font-variant-numeric:tabular-nums}
+.cap .cue{font-size:1.1rem;color:var(--ink);margin-top:6px;min-height:3.2em;font-weight:600}
+.pbtm{margin-top:auto;padding-top:12px;position:sticky;bottom:0;background:var(--bg);padding-bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:2}
+#app.noTab{padding-bottom:0}
+@media (max-height:700px){.stage svg{max-height:30vh;max-height:30dvh}.cap .phase{font-size:1.7rem}.cap .cue{min-height:2.4em}}
+.ctrl{display:flex;gap:10px}
+.ctrl .btn{flex:1 1 0;width:auto;min-width:0;min-height:76px;font-size:1rem;padding:8px 4px;flex-direction:column;gap:2px}
+.ctrl .btn.mid{flex:1.7 1 0;font-size:1.15rem}
+.ctrl .btn span{white-space:nowrap}
+.pausedMark{display:none;position:absolute;inset:0;background:rgba(255,255,255,.82);align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:var(--warm)}
+.paused .pausedMark{display:flex}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}
+.cal .w{font-size:.75rem;font-weight:800;color:var(--sub)}
+.cal .c{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;border:1px solid transparent}
+.cal .c.on{background:var(--main);color:#fff}
+.cal .c.part{border-color:var(--main);color:var(--main)}
+.cal .c.td{outline:3px solid var(--warm-soft);border-color:var(--warm)}
+.cal .c small{font-size:.65rem;line-height:1}
+a{color:var(--main);font-weight:700}
+input.in{width:100%;min-height:60px;font:inherit;font-size:max(16px,1.2rem);border:2px solid var(--line);border-radius:12px;padding:8px 12px;-webkit-user-select:text;user-select:text;margin-top:4px}
+label.f{display:block;font-weight:800;margin-top:12px}
+textarea{width:100%;min-height:120px;font:inherit;font-size:max(16px,.8rem);border:2px solid var(--line);border-radius:12px;padding:10px;-webkit-user-select:text;user-select:text}
+.modal{position:fixed;inset:0;background:rgba(19,33,43,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
+.modal .sheet{background:#fff;border-radius:22px;padding:22px;width:100%;max-width:528px;margin-bottom:env(safe-area-inset-bottom);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-top));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.center{text-align:center}
+.hero{font-size:3rem;line-height:1}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media (orientation:landscape) and (max-height:520px){.stage svg{max-height:46vh}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="tabs" hidden><div class="in"></div></nav>
+<div id="modal"></div>
+<script>
+'use strict';
+/* =====================================================================
+   매일재활 — 발·발목 중심 가정 운동 안내 (단일 파일, 기기 내부 저장만 사용)
+   - 외부 통신 없음. 기록은 이 기기의 브라우저 저장소에만 남는다.
+   - 운동 데이터(EX, ROUTINE)와 화면 코드를 분리했다. 운동을 바꾸려면 EX·ROUTINE만 고친다.
+   ===================================================================== */
+const VERSION = '1.0';
+// 시험용: 내 컴퓨터에서 열었을 때만, 주소 끝에 #fast 를 붙이면 시간이 빨리 간다.
+const SPEED = (/^(localhost|127\.0\.0\.1|)$/.test(location.hostname) && location.hash === '#fast') ? 25 : 1;
+const KEY = 'maeil-rehab.v1';
+
+/* ------------------------- 운동 데이터 ------------------------- */
+// mode: reps(횟수) | hold(유지 초). sides: both(양발 함께) | each(한 발씩 번갈아) | weak(집중할 발만) | weakPlus(집중할 발 + 마지막 세트에 반대쪽 한 번)
+// pos: 자세(sit 의자 · stand 서서 · floor 다리 펴고 앉아 · lie 누워). 자세가 바뀌면 '준비됐습니다'를 눌러야 시작한다.
+// lv: 단계별 운동량. 없는 단계는 가장 가까운 아래 단계를 쓴다. 단계 안에 where·equip·how·words·anim·pos를 적으면 그 단계에서만 바뀐다.
+// {발}은 왼발/오른발, {쪽}은 왼쪽/오른쪽으로 바뀐다.
+const EX = {
+  pump: {
+    name: '발목 펌프', where: '의자에 앉아서', equip: '준비물 없음', pos: 'sit',
+    why: '굳은 발목을 풀고 종아리 순환을 돕는 준비 운동입니다.',
+    how: ['두 다리를 앞으로 편하게 뻗어 뒤꿈치를 바닥에 둡니다.', '발끝을 몸 쪽으로 끝까지 당깁니다.', '다시 발끝을 멀리 밉니다.'],
+    avoid: '무릎은 그대로 두고 발목만 크게 움직입니다.',
+    words: { up: '몸 쪽으로 당기기', hold: '', down: '멀리 밀기' },
+    anim: { r: 'horiz', a0: 32, a1: -18 },
+    lv: { 1: { mode: 'reps', sets: 1, reps: 20, up: 1.4, hold: 0.4, down: 1.4, gap: 0.3, sides: 'both' } }
+  },
+  circle: {
+    name: '발목 돌리기', where: '의자에 앉아서', equip: '준비물 없음', pos: 'sit',
+    why: '발목이 여러 방향으로 부드럽게 움직이도록 합니다.',
+    how: ['한쪽 발을 바닥에서 살짝 듭니다.', '발끝으로 큰 원을 천천히 그립니다.', '걸리는 곳 없이 부드럽게 돌립니다.'],
+    avoid: '빠르게 돌리지 않습니다. 걸리는 느낌이 있으면 원을 작게 그립니다.',
+    words: { up: '크게 한 바퀴', hold: '', down: '' }, sideCue: '{발}을 듭니다.',
+    anim: { r: 'top', kind: 'circle' },
+    lv: { 1: { mode: 'reps', sets: 1, reps: 8, up: 3, hold: 0, down: 0, gap: 0.3, sides: 'each', swap: 6 } }
+  },
+  towel: {
+    name: '수건으로 종아리 늘리기', where: '벽이나 침대 머리판에 등을 기대고 다리를 펴고 앉아서', equip: '수건', pos: 'floor',
+    why: '종아리와 아킬레스건이 짧아지는 것을 막아 발등을 드는 범위를 지킵니다.',
+    how: ['수건을 발 앞꿈치에 겁니다.', '무릎은 완전히 잠그지 말고 살짝만 편 채 수건을 몸 쪽으로 당깁니다.', '종아리 가운데가 당기는 느낌에서 멈추고 유지합니다.'],
+    avoid: '반동을 주지 않습니다. 발이나 종아리 바깥쪽이 저리거나 찌릿하면 바로 덜 당깁니다. 계속 그러면 이 운동은 넘깁니다.',
+    words: { hold: '당긴 채 유지' }, sideCue: '수건을 {발}에 겁니다.',
+    anim: { r: 'horiz', a0: 0, a1: -16, prop: 'towel' },
+    lv: { 1: { mode: 'hold', sets: 2, sec: 30, sides: 'weakPlus', rest: 6, swap: 12 } }
+  },
+  balance: {
+    name: '균형 서기', where: '싱크대 옆에 서서', equip: '싱크대', pos: 'stand',
+    why: '발목이 흔들릴 때 바로잡는 감각을 기릅니다. 접질림을 줄이는 데 중요합니다.',
+    how: ['휴대전화는 싱크대 위에 세워 두고 소리로 따라 합니다.', '싱크대에 한 손을 올리고 그림의 자세로 서서 앞을 봅니다.', '흔들리면 바로 손으로 잡습니다.'],
+    avoid: '의자는 밀릴 수 있어 잡지 않습니다. 눈을 감지 않습니다. 미끄러운 양말이나 뒤가 없는 슬리퍼는 신지 않습니다. 맨발이나 뒤꿈치를 감싸는 운동화로 합니다.',
+    words: { hold: '자세 유지' }, sideCue: '{발}을 뒤에 둡니다.',
+    anim: { r: 'fig', pose: 'semi' },
+    lv: {
+      1: { mode: 'hold', sets: 2, sec: 20, sides: 'each', rest: 8, swap: 10, note: '한 발을 반 걸음 앞에 두고 섭니다.' },
+      2: { mode: 'hold', sets: 2, sec: 20, sides: 'each', rest: 8, swap: 10, note: '앞발 뒤꿈치에 뒷발 발끝이 닿게 한 줄로 섭니다.', anim: { r: 'fig', pose: 'tandem' } },
+      3: { mode: 'hold', sets: 2, sec: 20, sides: 'each', rest: 8, swap: 10, note: '한 발로 섭니다. 손가락 끝은 싱크대에 댄 채로 합니다.',
+           sideCue: '{발}로 서고 반대쪽 발을 살짝 듭니다.', anim: { r: 'fig', pose: 'single' } }
+    }
+  },
+  toeRaise: {
+    name: '발등 들기', where: '의자에 앉아서', equip: '준비물 없음', pos: 'sit',
+    why: '걸을 때 발끝이 끌리지 않게 발등을 드는 근육을 씁니다.',
+    how: ['발바닥을 바닥에 붙이고 앉습니다.', '뒤꿈치는 바닥에 둔 채 발끝과 발등을 높이 듭니다.', '잠깐 버틴 뒤 천천히 내립니다.'],
+    avoid: '발가락만 젖히지 말고 발등 전체를 듭니다. 무릎을 들어 올리지 않습니다.',
+    easy: '잘 올라가지 않으면 손이나 수건으로 발을 들어 올려 준 뒤, 버티면서 천천히 내리는 것만 해도 됩니다.',
+    words: { up: '발등 들기', hold: '버티기', down: '천천히 내리기' },
+    anim: { r: 'seat', kind: 'toe' },
+    lv: {
+      1: { mode: 'reps', sets: 2, reps: 10, up: 2, hold: 2, down: 3, gap: 1, sides: 'both', rest: 30 },
+      2: { mode: 'reps', sets: 2, reps: 12, up: 2, hold: 3, down: 3, gap: 1, sides: 'both', rest: 30 },
+      3: { mode: 'reps', sets: 2, reps: 12, up: 2, hold: 1, down: 3, gap: 1, sides: 'weak', rest: 40, swap: 12, pos: 'floor',
+           where: '바닥에 다리를 펴고 앉아서', equip: '밴드, 무거운 식탁이나 침대 다리',
+           note: '밴드를 고리로 묶어 한쪽은 무거운 식탁이나 침대 다리에 걸고, 다른 쪽은 발등에 겁니다. 밴드가 팽팽해질 때까지 뒤로 물러나 앉습니다.',
+           how: ['다리를 펴고 뒤꿈치를 바닥에 둡니다.', '밴드를 늘이며 발등을 몸 쪽으로 당깁니다.', '밴드에 끌려가지 않게 천천히 돌아옵니다.'],
+           words: { up: '몸 쪽으로 당기기', hold: '버티기', down: '천천히 돌아오기' }, sideCue: '밴드를 {발} 발등에 겁니다.',
+           anim: { r: 'horiz', a0: 22, a1: -16, prop: 'anchor' } }
+    }
+  },
+  evert: {
+    name: '발 바깥으로 밀기', where: '의자에 앉아서', equip: '의자', pos: 'sit',
+    why: '발목이 안쪽으로 꺾여 접질리는 것을 막아 주는 종아리 바깥 근육을 씁니다.',
+    how: ['발의 바깥쪽 옆면, 새끼발가락 쪽을 의자 앞다리 안쪽에 댑니다.', '무릎은 가만히 두고 발 바깥쪽으로 지그시 밉니다.', '다섯을 셀 동안 버틴 뒤 힘을 풉니다.'],
+    avoid: '무릎이나 다리 전체가 돌아가지 않게 합니다. 발목만 씁니다.',
+    words: { up: '바깥으로 밀기', hold: '버티기', down: '힘 풀기' }, sideCue: '{발}입니다.',
+    anim: { r: 'top', kind: 'iso' },
+    lv: {
+      1: { mode: 'reps', sets: 1, reps: 8, up: 1, hold: 5, down: 1, gap: 2, sides: 'weakPlus', rest: 20, swap: 8,
+           note: '발을 조금 뒤로 당겨, 앉은 의자의 앞다리 안쪽에 발 바깥쪽 옆면을 댑니다.' },
+      2: { mode: 'reps', sets: 2, reps: 10, up: 2, hold: 2, down: 3, gap: 1, sides: 'weak', rest: 30, swap: 8, equip: '밴드',
+           note: '밴드를 고리로 묶어 두 발의 앞꿈치에 함께 겁니다.',
+           how: ['두 발을 주먹 하나 너비로 나란히 놓고, 뒤꿈치는 바닥에 둡니다.', '무릎은 가만히 두고, 운동하는 발의 새끼발가락 쪽을 바깥쪽 위로 밉니다.', '밴드에 끌려오지 않게 천천히 돌아옵니다.'],
+           words: { up: '새끼발가락 쪽 밀기', hold: '버티기', down: '천천히 돌아오기' }, anim: { r: 'top', kind: 'band' } },
+      3: { mode: 'reps', sets: 3, reps: 10, up: 2, hold: 1, down: 3, gap: 1, sides: 'weak', rest: 30, swap: 8, equip: '밴드',
+           note: '밴드를 고리로 묶어 두 발의 앞꿈치에 함께 겁니다.',
+           how: ['두 발을 주먹 하나 너비로 나란히 놓고, 뒤꿈치는 바닥에 둡니다.', '무릎은 가만히 두고, 운동하는 발의 새끼발가락 쪽을 바깥쪽 위로 밉니다.', '밴드에 끌려오지 않게 천천히 돌아옵니다.'],
+           words: { up: '새끼발가락 쪽 밀기', hold: '버티기', down: '천천히 돌아오기' }, anim: { r: 'top', kind: 'band' } }
+    }
+  },
+  toeCurl: {
+    name: '발가락으로 수건 당기기', where: '의자에 앉아서', equip: '수건', pos: 'sit',
+    why: '발바닥의 작은 근육을 써서 발이 땅을 잘 잡도록 합니다.',
+    how: ['바닥에 수건을 펴고 발을 올립니다.', '뒤꿈치는 두고 발가락으로 수건을 움켜쥐어 당깁니다.', '발가락을 활짝 폈다가 다시 당깁니다.'],
+    avoid: '쥐가 나려 하면 멈추고 발가락을 폅니다.',
+    words: { up: '움켜쥐기', hold: '', down: '활짝 펴기' },
+    anim: { r: 'seat', kind: 'curl' },
+    lv: { 1: { mode: 'reps', sets: 1, reps: 15, up: 1.5, hold: 1, down: 1.5, gap: 0.5, sides: 'both', rest: 20 } }
+  },
+  bandPush: {
+    name: '밴드 밀기', where: '벽이나 침대 머리판에 등을 기대고 다리를 펴고 앉아서', equip: '밴드', pos: 'floor',
+    why: '종아리 뒤쪽 근육을 가볍게 씁니다. 힘 기르는 날 사이에 근육을 깨워 둡니다.',
+    how: ['밴드를 발 앞꿈치에 걸고 양손으로 잡습니다.', '자동차 페달을 밟듯 발끝을 멀리 밉니다.', '밴드에 끌려오지 않게 천천히 돌아옵니다.'],
+    avoid: '발가락만 구부리지 말고 발목 전체로 밉니다.',
+    words: { up: '멀리 밀기', hold: '버티기', down: '천천히 돌아오기' }, sideCue: '밴드를 {발}에 겁니다.',
+    anim: { r: 'horiz', a0: -6, a1: 34, prop: 'band' },
+    lv: {
+      1: { mode: 'reps', sets: 1, reps: 15, up: 2, hold: 1, down: 3, gap: 1, sides: 'weak', rest: 30, swap: 12 },
+      2: { mode: 'reps', sets: 2, reps: 12, up: 2, hold: 1, down: 3, gap: 1, sides: 'weak', rest: 30, swap: 12 }
+    }
+  },
+  heelRaise: {
+    name: '뒤꿈치 들기', where: '의자에 앉아서', equip: '의자', pos: 'sit',
+    why: '종아리 근육을 기르는 가장 중요한 운동입니다.',
+    how: ['발을 골반 너비로 벌립니다.', '뒤꿈치를 발목이 흔들리지 않는 높이까지 듭니다.', '잠깐 버틴 뒤 천천히 내립니다.'],
+    avoid: '발목이 바깥으로 꺾이지 않게 엄지발가락 쪽에 힘을 줍니다. 꼭대기에서 발목이 흔들리면 높이를 낮춥니다. 두세 번 더 할 수 있을 때 멈춥니다.',
+    words: { up: '뒤꿈치 들기', hold: '버티기', down: '천천히 내리기' },
+    anim: { r: 'seat', kind: 'heel' },
+    lv: {
+      1: { mode: 'reps', sets: 2, reps: 12, up: 2, hold: 2, down: 3, gap: 1, sides: 'both', rest: 30,
+           note: '쉬우면 무릎 위에 손을 얹어 눌러 줍니다.' },
+      2: { mode: 'reps', sets: 2, reps: 10, up: 2, hold: 2, down: 3, gap: 1, sides: 'both', rest: 60, pos: 'stand',
+           where: '싱크대를 두 손으로 잡고 서서', equip: '싱크대', note: '두 발로 함께 올라가고 함께 내려옵니다.', anim: { r: 'fig', pose: 'heel' } },
+      3: { mode: 'reps', sets: 3, reps: 10, up: 2, hold: 1, down: 4, gap: 1, sides: 'both', rest: 45, pos: 'stand',
+           where: '싱크대를 두 손으로 잡고 서서', equip: '싱크대',
+           note: '두 발로 올라간 뒤, 발목이 흔들리지 않을 때만 {발}에 체중을 조금 더 싣고 천천히 내립니다.',
+           noteB: '두 발로 함께 올라가고 더 천천히 내려옵니다.', anim: { r: 'fig', pose: 'heel' } }
+    }
+  },
+  sitStand: {
+    name: '의자에서 일어서기', where: '벽에 붙여 둔 의자에서', equip: '튼튼한 의자', pos: 'sit',
+    why: '허벅지와 엉덩이 힘을 길러 계단과 내리막에서 다리를 받쳐 줍니다.',
+    how: ['의자 앞쪽에 걸터앉아 발을 무릎보다 조금 뒤에 둡니다.', '몸을 앞으로 숙이며 일어섭니다.', '엉덩이를 뒤로 빼며 천천히 앉습니다.'],
+    avoid: '털썩 주저앉지 않습니다. 무릎이 안쪽으로 모이지 않게 합니다.',
+    easy: '힘들면 손으로 허벅지나 의자를 짚고 일어섭니다.',
+    words: { up: '일어서기', hold: '', down: '천천히 앉기' },
+    anim: { r: 'fig', pose: 'sit' },
+    lv: {
+      1: { mode: 'reps', sets: 2, reps: 8, up: 2, hold: 1, down: 3, gap: 1, sides: 'both', rest: 40 },
+      2: { mode: 'reps', sets: 2, reps: 10, up: 2, hold: 1, down: 3, gap: 1, sides: 'both', rest: 40 },
+      3: { mode: 'reps', sets: 2, reps: 12, up: 2, hold: 1, down: 4, gap: 1, sides: 'both', rest: 45 }
+    }
+  },
+  wallStretch: {
+    name: '벽 짚고 종아리 늘리기', where: '벽 앞에 서서', equip: '벽', pos: 'stand',
+    why: '힘쓴 종아리를 풀어 주고 발목 범위를 지킵니다.',
+    how: ['벽을 두 손으로 짚고 한 발을 뒤로 뺍니다.', '뒷발 뒤꿈치를 바닥에 붙이고 무릎을 폅니다.', '앞무릎을 굽혀 뒷다리 종아리를 늘립니다.'],
+    avoid: '뒷발 끝이 바깥으로 돌아가지 않게 앞을 향하게 합니다. 반동을 주지 않습니다.',
+    words: { hold: '늘린 채 유지' }, sideCue: '{발}을 뒤로 뺍니다.',
+    anim: { r: 'fig', pose: 'wall' },
+    lv: { 1: { mode: 'hold', sets: 1, sec: 30, sides: 'each', rest: 8, swap: 10 } }
+  },
+  knee: {
+    name: '무릎 가슴으로 당기기', where: '침대나 매트에 누워서', equip: '준비물 없음', pos: 'lie',
+    why: '허리 신경이 지나는 길을 넓혀 주는 자세입니다. 서 있을 때와 밤에 오는 저림을 덜기 위한 운동입니다.',
+    how: ['바로 누워 두 무릎을 세웁니다.', '한쪽 무릎을 두 손으로 잡아 가슴 쪽으로 당깁니다.', '허리와 엉덩이가 편하게 늘어나는 곳에서 유지합니다.'],
+    avoid: '숨을 참지 않습니다. 저림이 뚜렷이 심해지면 덜 당기거나 넘깁니다.',
+    words: { hold: '당긴 채 유지' }, sideCue: '{쪽} 무릎을 당깁니다.',
+    anim: { r: 'fig', pose: 'knee' },
+    lv: { 1: { mode: 'hold', sets: 2, sec: 20, sides: 'each', rest: 6, swap: 8 } }
+  },
+  tilt: {
+    name: '허리 바닥에 붙이기', where: '침대나 매트에 누워서', equip: '준비물 없음', pos: 'lie',
+    why: '배와 엉덩이 힘으로 허리를 받쳐 오래 서 있을 때 부담을 줄입니다.',
+    how: ['바로 누워 두 무릎을 세웁니다.', '배에 힘을 주어 허리를 바닥에 지그시 누릅니다.', '다섯을 셀 동안 버틴 뒤 힘을 풉니다.'],
+    avoid: '숨을 참지 않습니다. 엉덩이를 들어 올리지 않습니다.',
+    words: { up: '허리 누르기', hold: '버티기', down: '힘 풀기' },
+    anim: { r: 'fig', pose: 'tilt' },
+    lv: { 1: { mode: 'reps', sets: 1, reps: 10, up: 1, hold: 5, down: 1, gap: 2, sides: 'both' } }
+  }
+};
+
+// 요일별 구성. strong = 힘 기르는 날(월·수·금), light = 가벼운 날
+const ROUTINE = {
+  strong: ['pump', 'balance', 'toeRaise', 'evert', 'heelRaise', 'sitStand', 'wallStretch', 'knee', 'tilt'],
+  light:  ['pump', 'circle', 'balance', 'toeRaise', 'evert', 'toeCurl', 'towel', 'bandPush', 'knee', 'tilt']
+};
+const LIGHT_L1 = ['toeRaise', 'evert']; // 가벼운 날에는 밴드 없이 1단계 양으로 한다(매일 저항 운동을 하지 않도록)
+const TYPE_NAME = { strong: '힘 기르는 날', light: '가벼운 날' };
+const STRONG_DAYS = [1, 3, 5]; // 월·수·금
+const LEVEL_NAME = { 1: '1단계 · 익히기', 2: '2단계 · 늘리기', 3: '3단계 · 다지기' };
+const BAL_NAME = { 1: '반 걸음 서기', 2: '한 줄 서기', 3: '한 발 서기' };
+
+// 앞의 네 가지는 모두 해당해야 시작한다. 마지막 하나는 해당하지 않으면 절반만 한다.
+const PRECHECK = [
+  '다리 힘과 걸음걸이가 평소와 같습니다.',
+  '발의 색과 온도가 평소와 같고, 새로 생긴 상처가 없습니다.',
+  '어지럼, 가슴 답답함, 열, 몸살이 없습니다.',
+  '최근 며칠 사이 발목을 접질려 붓거나 아프지 않습니다.'
+];
+const PRE_FRESH = '어제 운동 뒤의 피로나 힘 빠짐이 남아 있지 않습니다.';
+const PRE0 = () => [false, false, false, false, false];
+
+const TIPS = [
+  '걸을 때는 뒤꿈치부터 딛는다고 생각하면 발끝이 덜 걸립니다.',
+  '내리막에서는 보폭을 줄이고 스틱 두 개를 먼저 짚습니다.',
+  '다리를 꼬고 앉으면 무릎 바깥쪽 신경이 눌립니다. 꼬지 않는 습관이 저림에 도움이 됩니다.',
+  '운동은 세게 한 번보다 가볍게 매일이 낫습니다.',
+  '자기 전에 발바닥과 발가락 사이를 한 번 살펴보세요.',
+  '오래 서 있어야 하면 한쪽 발을 낮은 받침에 번갈아 올려 두세요.',
+  '옆으로 누워 잘 때는 무릎 사이에 베개를 끼우면 허리와 다리가 편합니다.'
+];
+
+/* ------------------------- 저장 ------------------------- */
+const DEF = { v: 1, settings: { font: 1, voice: true, rate: 0.95, sfx: true, side: null, level: 1, levelSince: null, bal: 1, balSince: null, onboarded: false, rev: false, brief: false }, sessions: [], checks: [], cur: null };
+let mem = null; // 저장소를 쓸 수 없을 때의 임시 보관
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEF));
+    const d = JSON.parse(raw);
+    return sanitize(d) || JSON.parse(JSON.stringify(DEF));
+  } catch (e) { return mem || JSON.parse(JSON.stringify(DEF)); }
+}
+function save() { mem = D; try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { return false; } }
+// 불러온 자료 검사: 정해진 항목과 형식만 받아들인다.
+function sanitize(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.sessions) || typeof d.settings !== 'object' || !d.settings) return null;
+  const s = d.settings, o = JSON.parse(JSON.stringify(DEF));
+  o.settings.font = [0, 1, 2].includes(s.font) ? s.font : 1;
+  o.settings.voice = s.voice !== false;
+  o.settings.rate = (typeof s.rate === 'number' && s.rate >= 0.7 && s.rate <= 1.2) ? s.rate : 0.95;
+  o.settings.sfx = s.sfx !== false;
+  o.settings.side = ['L', 'R', 'B'].includes(s.side) ? s.side : null;
+  o.settings.level = [1, 2, 3].includes(s.level) ? s.level : 1;
+  o.settings.levelSince = isDate(s.levelSince) ? s.levelSince : null;
+  o.settings.bal = [1, 2, 3].includes(s.bal) ? s.bal : 1;
+  o.settings.balSince = isDate(s.balSince) ? s.balSince : null;
+  o.settings.onboarded = s.onboarded === true;
+  const okSes = x => x && isDate(x.d) && typeof x.t === 'string' && /^\d{2}:\d{2}$/.test(x.t) && (x.type === 'strong' || x.type === 'light') &&
+    [1, 2, 3].includes(x.lvl) && Array.isArray(x.items) && x.items.length <= 30 &&
+    x.items.every(it => it && Object.prototype.hasOwnProperty.call(EX, it.id) && (it.r === 'done' || it.r === 'skip'));
+  const clean = x => ({ d: x.d, t: x.t, type: x.type, lvl: x.lvl, end: x.end === true, items: x.items.map(it => ({ id: it.id, r: it.r })) });
+  o.sessions = d.sessions.filter(okSes).slice(-2000).map(clean);
+  const num = (x, lo, hi) => typeof x === 'number' && isFinite(x) && x >= lo && x <= hi;
+  o.checks = (Array.isArray(d.checks) ? d.checks : []).filter(c => c && isDate(c.d) && num(c.l, 15, 70) && num(c.r, 15, 70) && (c.n == null || num(c.n, 0, 99)))
+    .slice(-200).map(c => ({ d: c.d, l: c.l, r: c.r, n: c.n == null ? null : Math.round(c.n) }));
+  o.settings.rev = s.rev === true; o.settings.brief = s.brief === true;
+  if (d.cur && okSes(d.cur) && Array.isArray(d.cur.plan) && d.cur.plan.every(id => Object.prototype.hasOwnProperty.call(EX, id))) {
+    o.cur = clean(d.cur); o.cur.plan = d.cur.plan.slice(0, 30);
+  }
+  return o;
+}
+function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+let D = load();
+
+/* ------------------------- 도우미 ------------------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const NUM = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열하나', '열둘', '열셋', '열넷', '열다섯', '열여섯', '열일곱', '열여덟', '열아홉', '스물'];
+const ORD = ['첫', '두', '세', '네'];
+const UA = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+const IOS = /iPhone|iPad|iPod/.test(UA);
+const STANDALONE = (typeof navigator !== 'undefined' && navigator.standalone === true) || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+function sideName(k) { return k === 'L' ? '왼발' : '오른발'; }
+function sideWord(k) { return k === 'L' ? '왼쪽' : '오른쪽'; }
+function isBoth() { return (D.settings.side || 'B') === 'B'; }
+function weakKey() { return D.settings.side === 'R' ? 'R' : 'L'; }
+function recType(date) { return STRONG_DAYS.includes(date.getDay()) ? 'strong' : 'light'; }
+function lvOf(ex, L) { for (let l = L; l >= 1; l--) if (ex.lv[l]) return ex.lv[l]; return ex.lv[1]; }
+// 이 운동을 몇 단계로 할지: 균형은 따로 정한 단계, 가벼운 날의 발등·바깥 운동은 1단계
+function LV(id, type, main) {
+  if (id === 'balance') return D.settings.bal;
+  if (type === 'light' && LIGHT_L1.includes(id)) return 1;
+  return main || D.settings.level;
+}
+// 운동 하나의 오늘 내용(단계별로 바뀌는 항목을 합친 것)
+function spec(id, type, main) {
+  const ex = EX[id], L = LV(id, type, main), p = lvOf(ex, L);
+  const note = (isBoth() && p.noteB != null) ? p.noteB : (p.note || '').replace('{발}', sideName(weakKey()));
+  return { id, ex, L, p, note, where: p.where || ex.where, equip: p.equip || ex.equip, how: p.how || ex.how, words: p.words || ex.words,
+    anim: p.anim || ex.anim, pos: p.pos || ex.pos, sideCue: p.sideCue || ex.sideCue || '{발}입니다.' };
+}
+function cueFor(sp, k) { return k ? sp.sideCue.replace('{발}', sideName(k)).replace('{쪽}', sideWord(k)) : ''; }
+function sentences(s) { return ((s || '').match(/[^.]+\./g) || (s ? [s] : [])).map(x => x.trim()).filter(Boolean); }
+// '양쪽 똑같이'를 고르면 한 발 운동을 두 발 모두 하므로 세트를 줄여 시간을 맞춘다.
+function setsOf(p) { return (isBoth() && (p.sides === 'weak' || p.sides === 'weakPlus')) ? Math.max(1, Math.ceil(p.sets / 2)) : p.sets; }
+// 세트마다 어느 발을 할지
+function sidesFor(p, set, n) {
+  if (p.sides === 'both') return [null];
+  const weak = weakKey(), other = weak === 'L' ? 'R' : 'L';
+  if (p.sides === 'each' || isBoth()) return [weak, other];
+  if (p.sides === 'weak') return [weak];
+  return set === n ? [weak, other] : [weak]; // weakPlus
+}
+// half: 절반만 하는 날(세트 1번, 횟수 절반)
+function buildBlocks(sp, half) {
+  const p = sp.p, out = [], n = half ? 1 : setsOf(p);
+  for (let s = 1; s <= n; s++) {
+    const sd = sidesFor(p, s, n);
+    sd.forEach((k, i) => {
+      out.push({ k: p.mode, set: s, sets: n, side: k, p, reps: p.mode === 'reps' ? (half ? Math.ceil(p.reps / 2) : p.reps) : 0, sec: p.sec || 0 });
+      const lastOfSet = i === sd.length - 1;
+      out.push({ k: 'rest', sec: lastOfSet ? (p.rest || 20) : (p.swap || 8), swap: !lastOfSet });
+    });
+  }
+  out.pop();
+  return out;
+}
+function estSec(id, type, main, half) {
+  const sp = spec(id, type, main); let t = (D.settings.brief ? 6 : 24) + 8;
+  for (const b of buildBlocks(sp, half)) {
+    if (b.k === 'rest') t += b.sec;
+    else if (b.k === 'hold') t += b.sec + 5;
+    else t += b.reps * (b.p.up + b.p.hold + b.p.down + b.p.gap) + 4;
+  }
+  return t;
+}
+function estMin(type, main, half) { return Math.round(ROUTINE[type].reduce((a, id) => a + estSec(id, type, main, half), 0) / 60); }
+function doseText(sp) {
+  const p = sp.p;
+  const side = p.sides === 'both' ? '' : (p.sides === 'each' || isBoth() ? ' · 양쪽 번갈아' : p.sides === 'weak' ? ' · ' + sideName(weakKey()) : ' · ' + sideName(weakKey()) + ' 위주');
+  return (p.mode === 'hold' ? p.sec + '초 유지 × ' + setsOf(p) + '번' : p.reps + '회 × ' + setsOf(p) + '세트') + side;
+}
+// 단계를 올려도 되는지: 지금 단계로 2주 이상, 끝까지 한 날이 10일 이상
+function doneDaysSince(since) { return new Set(D.sessions.filter(s => s.d >= since && dayStatus(s.d) === 'done').map(s => s.d)).size; }
+function raiseInfo(since) {
+  if (!since) return { ok: false, days: 0, n: 0 };
+  const days = Math.floor((new Date(today()) - new Date(since)) / 864e5), n = doneDaysSince(since);
+  return { ok: days >= 14 && n >= 10, days, n };
+}
+
+/* ------------------------- 음성·효과음·화면 켜짐 ------------------------- */
+const Voice = {
+  v: null, remoteOnly: false, _t: null, _u: null,
+  pick() {
+    if (!('speechSynthesis' in window)) return;
+    const vs = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang));
+    this.v = vs.find(v => /Yuna|유나/i.test(v.name) && v.localService !== false) || vs.find(v => v.localService) || null; // 기기 안의 음성만 쓴다
+    this.remoteOnly = vs.length > 0 && !this.v;
+  },
+  ok() { return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' && !this.remoteOnly; },
+  on() { return D.settings.voice && this.ok(); },
+  stop() { clearTimeout(this._t); try { if (this.ok()) speechSynthesis.cancel(); } catch (e) {} },
+  // 말하는 중이면 끊고, 끊은 직후에는 잠깐 틈을 둔 뒤 말한다(끊자마자 말하면 묻히는 기기가 있다).
+  _speak(u) {
+    clearTimeout(this._t);
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    if (busy) speechSynthesis.cancel();
+    this._u = u; // 참조를 잡아 두어 끝남 알림이 사라지지 않게 한다
+    const go = () => { try { speechSynthesis.speak(u); } catch (e) { if (u.onerror) u.onerror(); } };
+    if (busy) this._t = setTimeout(go, 80); else go();
+  },
+  _mk(text, rate) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR'; if (this.v) u.voice = this.v; u.rate = rate; u.pitch = 1; u.volume = 1;
+    return u;
+  },
+  // 한 문장을 말하고 끝나면 돌아온다. 멈춤 중에는 기다리고, 멈춤으로 끊긴 문장은 다시 말한다.
+  async say(text, run, wait0) {
+    for (;;) {
+      if (run && run.dead) throw ABORT;
+      if (run && P.paused) await wait(60, null, run);
+      const cut = await this._say(text, run, wait0);
+      if (!cut) return;
+    }
+  },
+  _say(text, run, wait0) {
+    const chars = text.replace(/\s/g, '').length;
+    const read = wait0 != null ? wait0 : Math.min(5000, 700 + chars * 90); // 자막을 읽는 데 필요한 시간
+    if (!this.on()) return wait(wait0 != null ? wait0 : Math.min(6000, 900 + chars * 110), null, run).then(() => false);
+    return new Promise((res, rej) => {
+      let done = false; const t0 = performance.now();
+      const fin = () => {
+        if (done) return; done = true;
+        if (run && run.dead) return rej(ABORT);
+        const cut = !!(run && P.paused);
+        const left = cut ? 1 : Math.max(1, read / SPEED - (performance.now() - t0));
+        wait(left * SPEED, null, run).then(() => res(cut), rej); // 음성이 바로 끝나도 자막 읽을 시간은 준다
+      };
+      try { const u = this._mk(text, D.settings.rate); u.onend = fin; u.onerror = fin; this._speak(u); } catch (e) { fin(); }
+      wait(1500 + chars * 260 / D.settings.rate, null, run).then(fin, rej); // 끝남 알림이 오지 않을 때의 대비
+    });
+  },
+  // 기다리지 않고 짧게 말하기(횟수 세기, 구령)
+  quick(text) {
+    if (!this.on() || (P.active && P.paused)) return;
+    try { this._speak(this._mk(text, Math.min(1.2, D.settings.rate + 0.1))); } catch (e) {}
+  }
+};
+if (Voice.ok()) { Voice.pick(); try { speechSynthesis.onvoiceschanged = () => Voice.pick(); } catch (e) {} }
+const Sfx = {
+  ctx: null,
+  unlock() {
+    try {
+      if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) this.ctx = new C(); }
+      if (this.ctx && this.ctx.state !== 'running') { const r = this.ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+    } catch (e) {}
+  },
+  beep(f, ms) {
+    if (!D.settings.sfx || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime;
+      o.frequency.value = f; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + ms / 1000 + 0.02);
+    } catch (e) {}
+  }
+};
+const Wake = {
+  lock: null, pending: null, want: false, failed: false,
+  async on() {
+    this.want = true;
+    if (!('wakeLock' in navigator)) { this.failed = true; return; }
+    if (this.lock || this.pending) return;
+    try {
+      this.pending = navigator.wakeLock.request('screen'); const l = await this.pending; this.pending = null;
+      if (!this.want) { try { l.release(); } catch (e) {} return; }
+      this.lock = l; this.failed = false;
+      l.addEventListener('release', () => { if (this.lock === l) this.lock = null; });
+    } catch (e) { this.pending = null; this.lock = null; this.failed = true; }
+  },
+  off() { this.want = false; try { if (this.lock) this.lock.release(); } catch (e) {} this.lock = null; }
+};
+// 날짜가 바뀐 뒤 다시 열면 오늘 기준으로 화면을 새로 그린다(홈 화면 앱은 닫지 않고 다시 여는 일이 많다).
+let shownDay = null;
+function staleCur() { if (D.cur && D.cur.d !== today()) { commit(D.cur); D.cur = null; save(); } }
+function freshen() {
+  if (P.active || document.visibilityState !== 'visible' || today() === shownDay) return;
+  shownDay = today(); staleCur();
+  S.type = null; S.pre = PRE0(); S.month = null; S.resume = false;
+  if (document.querySelector('#modal .modal')) return;
+  if (['pre', 'done', 'list'].includes(S.view)) S.view = 'home';
+  render();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && P.active) Wake.on();
+  if (document.visibilityState !== 'visible' && P.active && !P.paused && P.stage !== 'confirm') setPaused(true);
+  freshen();
+});
+window.addEventListener('pageshow', freshen);
+
+/* ------------------------- 시간 진행(멈춤·취소 지원) ------------------------- */
+const ABORT = { abort: true };
+// ms 동안 기다린다. 멈춤 중에는 시간이 가지 않는다. run.dead 이면 중단.
+function wait(ms, onTick, run) {
+  return new Promise((res, rej) => {
+    ms = ms / SPEED; let el = 0, last = performance.now();
+    function step() {
+      if (run && run.dead) return rej(ABORT);
+      const now = performance.now(), dt = Math.min(now - last, 250); last = now;
+      if (!P.paused || !run) el += dt;
+      if (onTick) onTick(Math.min(1, el / ms), Math.max(0, ms - el));
+      if (el >= ms) return res();
+      tick(step);
+    }
+    tick(step);
+  });
+}
+// 화면 갱신 주기에 맞춰 다음 단계를 부른다.
+function tick(fn) {
+  let done = false; const once = () => { if (!done) { done = true; fn(); } };
+  if (window.requestAnimationFrame) requestAnimationFrame(once);
+  setTimeout(once, 150); // rAF가 멈춘 환경에서도 진행되게 하는 보조 타이머
+}
+
+/* ------------------------- 그림(움직이는 시범 도해) ------------------------- */
+const C = { ink: '#33475B', far: '#A9B8C4', act: '#D9641E', prop: '#C5D0D8', floor: '#8FA0AD', band: '#0B6B66', skin: '#F3D9C4' };
+const rad = d => d * Math.PI / 180;
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+const ln = (a, b, c, w, extra) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra || ''}/>`;
+const poly = (pts, fill, stroke) => `<polygon points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="${fill}" stroke="${stroke || fill}" stroke-width="6" stroke-linejoin="round"/>`;
+const FOOT = [[-20, 6], [-17, 22], [52, 22], [74, 21], [73, 12], [10, -9]]; // 발 옆모습(발목 원점, 발끝 +x)
+function xf(p, pivot, deg, wp) { const r = rad(deg), x = p[0] - pivot[0], y = p[1] - pivot[1]; return [wp[0] + x * Math.cos(r) - y * Math.sin(r), wp[1] + x * Math.sin(r) + y * Math.cos(r)]; }
+function arrow(x, y, dx, dy, col) {
+  const L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, hx = x + dx, hy = y + dy;
+  return ln([x, y], [hx, hy], col, 5) + ln([hx, hy], [hx - ux * 10 - uy * 7, hy - uy * 10 + ux * 7], col, 5) + ln([hx, hy], [hx - ux * 10 + uy * 7, hy - uy * 10 - ux * 7], col, 5);
+}
+const R = {
+  // 의자에 앉은 다리 확대(옆모습)
+  seat(u, t, a) {
+    const A0 = [168, 168], K0 = [112, 62], fl = 192;
+    let s = `<rect x="0" y="${fl}" width="320" height="48" fill="#EEF2F4"/>` + ln([0, fl], [320, fl], C.floor, 3);
+    s += `<rect x="20" y="52" width="96" height="16" rx="6" fill="${C.prop}"/><rect x="30" y="68" width="12" height="124" fill="${C.prop}"/>`;
+    let pivot = [0, 0], deg = 0;
+    if (a.kind === 'toe') { pivot = [-17, 22]; deg = -24 * u; }
+    if (a.kind === 'heel') { pivot = [52, 22]; deg = 27 * u; }
+    const wp = [A0[0] + pivot[0], A0[1] + pivot[1]];
+    const ank = xf([0, 0], pivot, deg, wp), K = [K0[0] + (ank[0] - A0[0]) * 0.6, K0[1] + (ank[1] - A0[1]) * 0.9];
+    s += ln([52, 60], K, C.ink, 30) + ln(K, ank, C.act, 24);
+    if (a.kind === 'curl') {
+      const foot = FOOT.slice(0, 2).concat([[50, 22], [50, 10], [10, -9]]).map(p => xf(p, pivot, 0, wp));
+      const ball = [A0[0] + 50, A0[1] + 13], tip = xf([25, 0], [0, 0], 4 + 14 * u, ball);
+      const tx = 300 - 46 * u; let tw = `M ${A0[0] - 10} ${fl - 3}`;
+      for (let x = A0[0]; x < tx; x += 12) tw += ` q 3 ${-(2 + 7 * u)} 6 0 t 6 0`;
+      s += `<path d="${tw}" fill="none" stroke="${C.band}" stroke-width="5" stroke-linecap="round"/>`;
+      s += poly(foot, C.act) + ln(ball, tip, C.act, 14);
+    } else {
+      s += poly(FOOT.map(p => xf(p, pivot, deg, wp)), C.act);
+      if (a.kind === 'toe' && u > 0.05) s += arrow(262, 176, 0, -34 * u - 6, C.band);
+      if (a.kind === 'heel' && u > 0.05) s += arrow(128, 190, 0, -30 * u - 6, C.band);
+    }
+    return s;
+  },
+  // 다리를 펴고 앉은 자세의 발목(옆모습)
+  horiz(u, t, a) {
+    const A0 = [196, 150], bed = 174, deg = -90 + lerp(a.a0, a.a1, u);
+    let s = `<rect x="0" y="${bed}" width="320" height="66" fill="#EEF2F4"/>` + ln([0, bed], [320, bed], C.floor, 3);
+    s += ln([-10, 142], [70, 148], C.ink, 32) + ln([70, 148], A0, C.act, 24);
+    const foot = FOOT.map(p => xf(p, [0, 0], deg, A0));
+    const ball = xf([52, 14], [0, 0], deg, A0), top = xf([40, -2], [0, 0], deg, A0);
+    if (a.prop === 'towel' || a.prop === 'band') {
+      const hand = [58, 92];
+      s += ln(ball, hand, C.band, 6) + ln(xf([56, 24], [0, 0], deg, A0), xf([50, 2], [0, 0], deg, A0), C.band, 7);
+      s += ln([-10, 70], [30, 96], C.ink, 18) + ln([30, 96], hand, C.ink, 16) + `<circle cx="${hand[0]}" cy="${hand[1]}" r="10" fill="${C.ink}"/>`;
+    }
+    if (a.prop === 'anchor') {
+      s += `<rect x="296" y="96" width="14" height="78" rx="4" fill="${C.prop}"/>` + ln(top, [300, 140], C.band, 6);
+    }
+    s += poly(foot, C.act);
+    const tip = xf([74, 16], [0, 0], deg, A0);
+    if (!a.prop) s += arrow(tip[0], tip[1] - 16, (a.a1 < a.a0 ? -1 : 1) * (u > 0.5 ? -22 : 22), 0, C.band);
+    return s;
+  },
+  // 위에서 내려다본 두 발
+  top(u, t, a, side) {
+    const heels = { L: [112, 212], R: [208, 212] };
+    const shape = (h, deg, sc, col) => {
+      const pts = [[0, 0], [-20, -14], [-25, -70], [-21, -112], [-8, -134], [10, -134], [22, -112], [25, -70], [20, -14]];
+      const r = rad(deg);
+      return `<path d="M ${pts.map(p => { const x = p[0], y = p[1] * sc; return (h[0] + x * Math.cos(r) - y * Math.sin(r)).toFixed(1) + ' ' + (h[1] + x * Math.sin(r) + y * Math.cos(r)).toFixed(1); }).join(' L ')} Z" fill="${col}" stroke="${col}" stroke-width="10" stroke-linejoin="round"/>`;
+    };
+    const act = k => side == null || side === k;
+    let s = `<rect width="320" height="240" fill="#EEF2F4"/>`;
+    const ang = {}, sc = {};
+    for (const k of ['L', 'R']) {
+      const out = k === 'L' ? -1 : 1; ang[k] = 0; sc[k] = 1;
+      if (!act(k)) continue;
+      if (a.kind === 'circle') { ang[k] = 15 * Math.sin(2 * Math.PI * u); sc[k] = 1 + 0.07 * Math.cos(2 * Math.PI * u); }
+      if (a.kind === 'iso') ang[k] = out * 3 * u;
+      if (a.kind === 'band') ang[k] = out * 22 * u;
+    }
+    if (a.kind === 'iso') for (const k of ['L', 'R']) if (act(k)) {
+      const x = k === 'L' ? heels.L[0] - 52 : heels.R[0] + 34;
+      s += `<rect x="${x}" y="40" width="18" height="150" rx="5" fill="${C.prop}"/>`;
+      if (u > 0.3) { const ax = k === 'L' ? x + 46 : x - 28; s += arrow(ax, 96, k === 'L' ? -18 : 18, 0, C.band); }
+    }
+    s += shape(heels.L, ang.L, sc.L, act('L') ? C.act : C.far) + shape(heels.R, ang.R, sc.R, act('R') ? C.act : C.far);
+    if (a.kind === 'band') {
+      const fp = k => { const r = rad(ang[k]); return [heels[k][0] + 100 * Math.sin(r), heels[k][1] - 100 * Math.cos(r)]; };
+      const l = fp('L'), r = fp('R');
+      s += `<path d="M ${l[0] - 28} ${l[1] - 8} L ${r[0] + 28} ${r[1] - 8} L ${r[0] + 28} ${r[1] + 8} L ${l[0] - 28} ${l[1] + 8} Z" fill="none" stroke="${C.band}" stroke-width="6" stroke-linejoin="round"/>`;
+    }
+    s += `<text x="${heels.L[0]}" y="234" text-anchor="middle" font-size="15" font-weight="800" fill="${C.ink}">왼발</text><text x="${heels.R[0]}" y="234" text-anchor="middle" font-size="15" font-weight="800" fill="${C.ink}">오른발</text>`;
+    return s;
+  },
+  // 전신 막대 인형(옆모습)
+  fig(u, t, a, side) {
+    const P0 = POSES[a.pose], sway = P0.sway ? Math.sin(t * 1.6) * P0.sway : 0;
+    const g = k => { const p = P0.A[k], q = (P0.B || P0.A)[k] || p; return [lerp(p[0], q[0], u) + (P0.swayKeys && P0.swayKeys.includes(k) ? sway : 0), lerp(p[1], q[1], u)]; };
+    let s = '';
+    const fl = P0.floor || 214;
+    s += `<rect x="0" y="${fl}" width="320" height="${240 - fl}" fill="#EEF2F4"/>` + ln([0, fl], [320, fl], C.floor, 3);
+    for (const pr of (P0.props || [])) {
+      if (pr[0] === 'counter') s += `<rect x="${pr[1]}" y="112" width="${320 - pr[1]}" height="12" rx="4" fill="${C.prop}"/><rect x="${pr[1] + 10}" y="124" width="${310 - pr[1]}" height="${fl - 124}" fill="#DDE5EA"/>`;
+      if (pr[0] === 'wall') s += `<rect x="${pr[1]}" y="0" width="${320 - pr[1]}" height="${fl}" fill="${C.prop}"/>`;
+      if (pr[0] === 'chair') s += `<rect x="${pr[1]}" y="146" width="62" height="10" rx="4" fill="${C.prop}"/><rect x="${pr[1]}" y="76" width="9" height="${fl - 76}" fill="${C.prop}"/><rect x="${pr[1] + 53}" y="156" width="8" height="${fl - 156}" fill="${C.prop}"/>`;
+      if (pr[0] === 'bed') s += `<rect x="20" y="${fl - 16}" width="280" height="16" rx="6" fill="${C.prop}"/><rect x="34" y="${fl - 30}" width="46" height="14" rx="7" fill="#DDE5EA"/>`;
+    }
+    const leg = (suf, col, w) => ln(g('hip'), g('knee' + suf), col, w) + ln(g('knee' + suf), g('ank' + suf), col, w - 2) + ln(g('heel' + suf), g('toe' + suf), col, w - 4) + ln(g('ank' + suf), g('heel' + suf), col, w - 6);
+    s += leg('F', C.far, 16);
+    const neck = g('neck'), hip = g('hip'), head = g('head');
+    s += ln(neck, hip, C.ink, 20) + `<circle cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="15" fill="${C.ink}"/>`;
+    s += leg('N', P0.nearInk ? C.ink : C.act, 16);
+    const sh = [lerp(neck[0], hip[0], 0.14), lerp(neck[1], hip[1], 0.14)];
+    s += ln(sh, g('elbow'), C.ink, 11) + ln(g('elbow'), g('hand'), C.ink, 10);
+    if (P0.mark) { const m = P0.mark; s += arrow(m[0], m[1], m[2] * (0.4 + 0.6 * u), m[3] * (0.4 + 0.6 * u), C.band); }
+    return s;
+  }
+};
+// 막대 인형 자세. N = 가까운 다리(운동하는 쪽, 주황), F = 먼 다리(회색)
+const POSES = {
+  heel: {
+    props: [['counter', 214]],
+    A: { head: [150, 46], neck: [150, 62], hip: [150, 128], kneeN: [151, 170], ankN: [149, 204], heelN: [141, 212], toeN: [176, 212], kneeF: [145, 170], ankF: [143, 204], heelF: [135, 212], toeF: [170, 212], elbow: [182, 106], hand: [216, 108] },
+    B: { head: [153, 30], neck: [153, 46], hip: [153, 112], kneeN: [154, 154], ankN: [153, 188], heelN: [146, 196], toeN: [176, 212], kneeF: [148, 154], ankF: [147, 188], heelF: [140, 196], toeF: [170, 212], elbow: [184, 96], hand: [216, 108] },
+    mark: [118, 206, 0, -26]
+  },
+  sit: {
+    props: [['chair', 86]], nearInk: false,
+    A: { head: [124, 66], neck: [123, 84], hip: [120, 142], kneeN: [170, 148], ankN: [166, 204], heelN: [158, 212], toeN: [192, 212], kneeF: [164, 148], ankF: [160, 204], heelF: [152, 212], toeF: [186, 212], elbow: [140, 118], hand: [164, 136] },
+    B: { head: [166, 40], neck: [165, 58], hip: [164, 124], kneeN: [167, 168], ankN: [166, 204], heelN: [158, 212], toeN: [192, 212], kneeF: [161, 168], ankF: [160, 204], heelF: [152, 212], toeF: [186, 212], elbow: [172, 98], hand: [176, 128] }
+  },
+  semi: {
+    props: [['counter', 214]], sway: 1.5, swayKeys: ['head', 'neck', 'hip'],
+    A: { head: [150, 46], neck: [150, 62], hip: [150, 128], kneeN: [142, 170], ankN: [136, 204], heelN: [128, 212], toeN: [163, 212], kneeF: [158, 170], ankF: [160, 204], heelF: [152, 212], toeF: [187, 212], elbow: [182, 106], hand: [216, 108] }
+  },
+  tandem: {
+    props: [['counter', 214]], sway: 2, swayKeys: ['head', 'neck', 'hip'],
+    A: { head: [150, 46], neck: [150, 62], hip: [150, 128], kneeN: [136, 170], ankN: [124, 204], heelN: [116, 212], toeN: [151, 212], kneeF: [162, 170], ankF: [160, 204], heelF: [152, 212], toeF: [187, 212], elbow: [182, 106], hand: [214, 104] }
+  },
+  single: {
+    props: [['counter', 214]], sway: 2.5, swayKeys: ['head', 'neck', 'hip'],
+    A: { head: [150, 46], neck: [150, 62], hip: [150, 128], kneeN: [150, 170], ankN: [148, 204], heelN: [140, 212], toeN: [175, 212], kneeF: [172, 160], ankF: [156, 186], heelF: [148, 190], toeF: [172, 204], elbow: [182, 100], hand: [212, 98] }
+  },
+  wall: {
+    props: [['wall', 262]], sway: 0,
+    A: { head: [206, 50], neck: [200, 66], hip: [168, 126], kneeN: [136, 166], ankN: [106, 202], heelN: [96, 212], toeN: [132, 212], kneeF: [206, 168], ankF: [200, 204], heelF: [192, 212], toeF: [228, 212], elbow: [232, 92], hand: [260, 78] },
+    mark: [84, 196, 0, 14]
+  },
+  knee: {
+    props: [['bed']], floor: 206,
+    A: { head: [56, 172], neck: [74, 176], hip: [164, 178], kneeN: [206, 136], ankN: [236, 182], heelN: [234, 188], toeN: [256, 178], kneeF: [212, 138], ankF: [244, 182], heelF: [242, 188], toeF: [264, 178], elbow: [116, 186], hand: [150, 182] },
+    B: { head: [56, 172], neck: [74, 176], hip: [164, 178], kneeN: [150, 118], ankN: [192, 112], heelN: [196, 118], toeN: [202, 96], kneeF: [212, 138], ankF: [244, 182], heelF: [242, 188], toeF: [264, 178], elbow: [112, 150], hand: [146, 124] }
+  },
+  tilt: {
+    props: [['bed']], floor: 206, nearInk: true,
+    A: { head: [56, 172], neck: [74, 176], hip: [164, 176], kneeN: [206, 136], ankN: [236, 182], heelN: [234, 188], toeN: [256, 178], kneeF: [212, 138], ankF: [244, 182], heelF: [242, 188], toeF: [264, 178], elbow: [112, 186], hand: [146, 184] },
+    B: { head: [56, 172], neck: [74, 177], hip: [164, 181], kneeN: [205, 138], ankN: [236, 182], heelN: [234, 188], toeN: [256, 178], kneeF: [211, 140], ankF: [244, 182], heelF: [242, 188], toeF: [264, 178], elbow: [112, 186], hand: [146, 184] },
+    mark: [132, 146, 0, 22]
+  }
+};
+function drawAnim(anim, u, t, side) {
+  const el = document.getElementById('svg'); if (!el) return;
+  el.innerHTML = R[anim.r](u, t, anim, side);
+}
+function staticSvg(sp, u) {
+  const a = sp.anim;
+  return `<svg viewBox="0 0 320 240" role="img" aria-label="${esc(sp.ex.name)} 자세 그림">${R[a.r](u == null ? 0.6 : u, 0, a, a.r === 'top' ? (isBoth() ? null : weakKey()) : null)}</svg>`;
+}
+/* ------------------------- 화면 상태 ------------------------- */
+const S = { view: 'home', type: null, pre: PRE0(), month: null, ob: 0, resume: false, last: null };
+const P = { active: false, paused: false, i: 0, run: null, stage: '', ses: null, half: false, t0: 0 };
+function go(v) { S.view = v; render(); window.scrollTo(0, 0); }
+function applyFont() { document.documentElement.style.setProperty('--fs', [18, 20, 23][D.settings.font] + 'px'); }
+
+const ICON = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  log: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  guide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>'
+};
+function tabs() {
+  const el = $('#tabs'), show = ['home', 'log', 'guide', 'set'].includes(S.view) && D.settings.onboarded;
+  el.hidden = !show; $('#app').classList.toggle('noTab', !show);
+  if (!show) return;
+  el.firstElementChild.innerHTML = [['home', '오늘'], ['log', '기록'], ['guide', '안내'], ['set', '설정']].map(([k, n]) =>
+    `<button data-act="tab" data-v="${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ICON[k]}<span>${n}</span></button>`).join('');
+}
+
+/* ------------------------- 기록 계산 ------------------------- */
+function dayStatus(d) { // 'done' 끝까지, 'part' 일부, ''
+  const ss = D.sessions.filter(s => s.d === d && s.items.some(i => i.r === 'done'));
+  if (!ss.length) return '';
+  return ss.some(s => s.end && s.items.filter(i => i.r === 'done').length >= Math.ceil(s.items.length * 0.6)) ? 'done' : 'part';
+}
+function streak() {
+  let n = 0; const d = new Date();
+  if (!dayStatus(ymd(d))) d.setDate(d.getDate() - 1);
+  while (dayStatus(ymd(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function levelHint() {
+  const st = D.settings; if (st.level >= 3) return null;
+  const r = raiseInfo(st.levelSince); return r.ok ? r : null;
+}
+/* ------------------------- 화면 그리기 ------------------------- */
+function render() {
+  applyFont(); tabs();
+  const app = $('#app');
+  if (!D.settings.onboarded) { app.innerHTML = vOnboard(); return; }
+  const v = { home: vHome, pre: vPre, play: vPlay, done: vDone, log: vLog, guide: vGuide, set: vSet, list: vList }[S.view] || vHome;
+  app.innerHTML = v();
+  if (S.view === 'play') startExercise();
+}
+
+function vOnboard() {
+  if (S.ob === 0) return `
+    <div class="center mt2"><div class="hero" aria-hidden="true">🦶</div><h1 class="h1 mt">매일재활</h1>
+    <p class="sub mt">발과 발목, 종아리를 위한<br>매일 25분 안팎의 집 운동 안내입니다.</p></div>
+    <div class="card"><h2 class="h2">시작하기 전에</h2>
+      <ul class="list mt">
+        <li><span class="num">1</span><span>그림과 음성, 큰 자막으로 한 동작씩 안내합니다.</span></li>
+        <li><span class="num">2</span><span>기록은 이 휴대전화 안에만 남습니다. 어디로도 보내지 않습니다.</span></li>
+        <li><span class="num">3</span><span>이 앱은 진료를 대신하지 않습니다. 힘이 빠지거나 근육이 줄어드는 원인은 병원 검사로 확인하는 것이 가장 정확합니다.</span></li>
+      </ul></div>
+    ${installCard()}
+    <div class="pbtm"><button class="btn main big" data-act="ob" data-n="1">다음</button></div>`;
+  if (S.ob === 1) return `
+    <h1 class="h1 mt">어느 발을 중심으로<br>운동하시나요?</h1>
+    <p class="sub mt">더 약하거나 불편한 쪽을 고릅니다. 나중에 설정에서 바꿀 수 있습니다.</p>
+    <div class="mt2">${[['L', '왼발'], ['R', '오른발'], ['B', '양쪽 똑같이']].map(([k, n]) =>
+      `<button class="btn ${D.settings.side === k ? 'main' : 'quiet'} mt" data-act="side" data-k="${k}">${n}</button>`).join('')}</div>
+    <div class="pbtm"><button class="btn main big" data-act="ob" data-n="2" ${D.settings.side ? '' : 'disabled'}>다음</button></div>`;
+  return `
+    <h1 class="h1 mt">글자 크기와 음성</h1>
+    <div class="card"><p class="h2">글자 크기</p>
+      <div class="seg mt">${['보통', '크게', '아주 크게'].map((n, i) => `<button data-act="font" data-i="${i}" aria-pressed="${D.settings.font === i}">${n}</button>`).join('')}</div>
+      <p class="mt">이 글씨가 편하게 읽히는 크기로 고르세요.</p></div>
+    <div class="card"><p class="h2">음성 안내</p>
+      <button class="btn mt" data-act="testVoice">🔊 음성 들어 보기</button>
+      <p class="sub small mt">소리가 안 나면 휴대전화 옆의 무음 스위치와 음량을 확인하세요. 소리가 없어도 자막으로 따라 할 수 있습니다.</p></div>
+    <div class="pbtm"><button class="btn main big" data-act="obDone">시작하기</button></div>`;
+}
+
+// 아이폰 사파리에서 그냥 열었을 때: 홈 화면에 추가하도록 안내(기록은 홈 화면 앱에 따로 쌓인다)
+function installCard() {
+  return (IOS && !STANDALONE) ? `<div class="note info"><b>먼저 홈 화면에 추가하세요</b><p>사파리의 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고른 뒤, 홈 화면의 매일재활 아이콘으로 여세요. 기록은 그 아이콘으로 연 앱에만 쌓입니다.</p></div>` : '';
+}
+function weekHtml() {
+  const now = new Date(), start = new Date(now); start.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  let h = '<div class="week" role="list" aria-label="이번 주 기록">';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const k = ymd(d), st = dayStatus(k), td = k === today();
+    h += `<div class="day" role="listitem" aria-label="${WD[d.getDay()]}요일 ${st === 'done' ? '완료' : st === 'part' ? '일부' : '기록 없음'}">${WD[d.getDay()]}<div class="dot ${st} ${td ? 'today' : ''}">${st === 'done' ? '✓' : st === 'part' ? '△' : ''}</div></div>`;
+  }
+  return h + '</div>';
+}
+function vHome() {
+  const now = new Date(), rec = recType(now);
+  if (!S.type) S.type = rec;
+  const L = D.settings.level, cur = D.cur && D.cur.d === today() && D.cur.items.length < D.cur.plan.length ? D.cur : null;
+  const st = dayStatus(today()), hint = levelHint(), n = streak();
+  const rev = !D.settings.rev && D.sessions.length && (new Date(today()) - new Date(D.sessions[0].d)) / 864e5 >= 56;
+  return `
+    ${installCard()}<p class="sub">${now.getMonth() + 1}월 ${now.getDate()}일 ${WD[now.getDay()]}요일</p>
+    <h1 class="h1">${st === 'done' ? '오늘 운동을 마쳤습니다' : '오늘 운동할 시간입니다'}</h1>
+    <div class="card">
+      <div class="seg" role="group" aria-label="오늘 운동 종류">
+        ${['light', 'strong'].map(t => `<button data-act="type" data-t="${t}" aria-pressed="${S.type === t}">${TYPE_NAME[t]}${rec === t ? '<br><span class="small">오늘 추천</span>' : ''}</button>`).join('')}
+      </div>
+      <p class="mt"><b>${ROUTINE[S.type].length}가지 · 약 ${estMin(S.type)}분</b> <span class="tag">${LEVEL_NAME[L]}</span></p>
+      <p class="sub small">${S.type === 'strong' ? '종아리와 다리 힘을 기르는 날입니다. 월·수·금에 권합니다.' : '풀고 깨우는 날입니다. 등산한 날과 등산 전날에도 이쪽을 고르세요.'}</p>
+      ${cur ? `<button class="btn main big mt" data-act="resume">이어서 하기<br><span class="small">${cur.items.length} / ${cur.plan.length} 까지 했습니다</span></button>
+               <button class="btn quiet mt" data-act="begin">처음부터 다시</button>`
+            : `<button class="btn main big mt" data-act="begin">${st ? '한 번 더 하기' : '운동 시작'}</button>`}
+      <button class="btn quiet mt" data-act="list">오늘 운동 미리 보기</button>
+    </div>
+    ${hint ? `<div class="note info"><b>단계를 올려도 될 때입니다</b><p class="mt">이 단계로 ${hint.days}일 동안 ${hint.n}번 하셨습니다. 동작이 쉽고 다음 날 불편이 없었다면 설정에서 운동 단계를 한 단계 올릴 수 있습니다.</p><button class="btn mt" data-act="tab" data-v="set">설정에서 단계 보기</button></div>` : ''}
+    ${rev ? `<div class="note info"><b>시작한 지 8주가 지났습니다</b><p class="mt">발끝 걸림이나 접질림, 뒤꿈치 들기가 처음보다 나아졌는지 돌아보세요. 나아지지 않았거나 더 나빠졌다면 운동을 늘리기보다 재활의학과나 신경과 진료를 권합니다.</p><button class="btn mt" data-act="revOk">확인했습니다</button></div>` : ''}
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="h2">이번 주</h2><span class="sub">${n > 0 ? n + '일 연속' : ''}</span></div>${weekHtml()}
+      <p class="sub small mt">✓ 끝까지 함 · △ 일부만 함</p></div>
+    <div class="note warm"><b>오늘의 한마디</b><p>${TIPS[now.getDate() % TIPS.length]}</p></div>`;
+}
+function vList() {
+  return `<div class="ptop"><button class="x" data-act="tab" data-v="home">← 뒤로</button><h1 class="h2">${TYPE_NAME[S.type]} 운동</h1></div>
+    ${ROUTINE[S.type].map((id, i) => { const sp = spec(id, S.type), ex = sp.ex; return `
+    <details><summary><span>${i + 1}. ${ex.name}<br><span class="sub small">${doseText(sp)}</span></span></summary>
+      <div class="body"><div class="stage">${staticSvg(sp)}</div>
+        <p><b>왜 하나요</b> ${ex.why}</p><p><b>어디서</b> ${sp.where} · ${sp.equip}</p>
+        ${sp.note ? `<p><b>이 단계에서는</b> ${sp.note}</p>` : ''}
+        <ul>${sp.how.map(h => `<li>${h}</li>`).join('')}</ul>
+        <p><b>주의</b> ${ex.avoid}</p>${ex.easy ? `<p><b>힘들면</b> ${ex.easy}</p>` : ''}</div></details>`; }).join('')}
+    <div class="pbtm"><button class="btn main" data-act="begin">운동 시작</button></div>`;
+}
+function vPre() {
+  const need = S.pre.slice(0, 4).every(Boolean), fresh = S.pre[4];
+  const item = (t, i) => `<button class="check" data-act="pre" data-i="${i}" aria-pressed="${S.pre[i]}"><span class="box">✓</span><span>${t}</span></button>`;
+  return `<div class="ptop"><button class="x" data-act="tab" data-v="home">← 뒤로</button><h1 class="h2">시작 전 확인</h1></div>
+    <p class="mt">오늘 몸 상태를 확인합니다. 해당하면 하나씩 눌러 주세요.</p>
+    ${PRECHECK.map(item).join('')}
+    <div class="note"><b>위 네 가지 중 하나라도 평소와 다르면 오늘은 쉽니다</b><p>갑자기 한쪽 힘이 빠지거나, 발이 갑자기 차고 창백해지거나, 소변·대변 조절이 어려우면 바로 119에 연락하세요. 발목을 접질린 뒤 붓거나 디딜 때 아프면 가라앉을 때까지 쉬고, 체중을 싣기 어렵거나 멍이 크면 진료를 받으세요.</p></div>
+    <p class="mt2"><b>어제의 피로</b></p>
+    ${item(PRE_FRESH, 4)}
+    <p class="sub small mt">피로나 힘 빠짐이 남아 있으면 누르지 마세요. 오늘은 횟수를 절반으로 줄여 한 세트만 합니다.</p>
+    <p class="sub small mt">이 확인은 저장되지 않습니다. 의자는 벽에 붙이고, 서서 하는 운동은 싱크대 옆에서 합니다. 휴대전화는 싱크대나 탁자 위에 세워 두고 소리로 따라 합니다.</p>
+    ${Wake.failed ? '<div class="note warm"><b>운동 중 화면이 꺼질 수 있습니다</b><p>아이폰 설정 → 디스플레이 및 밝기 → 자동 잠금을 5분으로 바꿔 두세요.</p></div>' : ''}
+    <div class="pbtm">${!need ? '<button class="btn main big" disabled>위 네 가지를 모두 눌러 주세요</button>'
+      : fresh ? '<button class="btn main big" data-act="start">시작합니다</button>'
+      : '<button class="btn main big" data-act="startHalf">오늘은 절반만 합니다</button>'}
+    <button class="btn quiet mt" data-act="tab" data-v="home">오늘은 쉬겠습니다</button></div>`;
+}
+function vPlay() {
+  const ses = P.ses, id = ses.plan[P.i], ex = EX[id];
+  return `<div class="ptop"><div style="flex:1;min-width:0"><p class="sub small">${P.i + 1} / ${ses.plan.length} · ${TYPE_NAME[ses.type]}</p><h1 class="h2" id="exName">${ex.name}</h1></div>
+      <button class="x" data-act="quit" aria-label="운동 그만하기">그만</button></div>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.round(P.i / ses.plan.length * 100)}%"></i></div>
+    <div class="stage" id="stage"><svg id="svg" viewBox="0 0 320 240" role="img" aria-label="${esc(ex.name)} 시범 그림"></svg><span class="badge" id="badge">설명</span><div class="pausedMark">잠깐 멈춤</div></div>
+    <div class="cap" aria-live="polite"><div class="phase" id="phase"></div><div class="count" id="count"></div><div class="cue" id="cue"></div></div>
+    <div class="pbtm" id="pbtm"></div>`;
+}
+function ctrlHtml(extra) {
+  return `${extra || ''}<div class="ctrl mt">
+    <button class="btn quiet" data-act="prev" ${P.i === 0 ? 'disabled' : ''}>◀<span>이전</span></button>
+    <button class="btn main mid" data-act="pause" id="pauseBtn">${P.paused ? '▶ 계속하기' : 'Ⅱ 잠깐 멈춤'}</button>
+    <button class="btn quiet" data-act="skip">▶<span>넘기기</span></button></div>`;
+}
+function vDone() {
+  const ses = S.last, done = ses.items.filter(i => i.r === 'done').length;
+  return `<div class="center mt2"><div class="hero" aria-hidden="true">${done ? '👏' : '🙂'}</div>
+    <h1 class="h1 mt">${done ? '수고하셨습니다' : '오늘은 여기까지'}</h1>
+    <p class="mt" style="font-size:1.3rem;font-weight:800">${ses.plan.length}가지 중 ${done}가지를 했습니다</p></div>
+    <div class="card"><ul class="list">${ses.plan.map(id => { const it = ses.items.find(x => x.id === id); return `<li><span class="num" style="${it && it.r === 'done' ? '' : 'background:#eee;color:#666'}">${it && it.r === 'done' ? '✓' : '–'}</span><span>${EX[id].name}<br><span class="sub small">${it ? (it.r === 'done' ? '했음' : '건너뜀') : '하지 않음'}</span></span></li>`; }).join('')}</ul></div>
+    <div class="note info"><b>운동 뒤 확인</b><p>저림이나 힘 빠짐이 평소보다 뚜렷이 심하고 내일까지 이어지면, 다음에는 횟수를 절반으로 줄이거나 하루 쉽니다. 며칠 계속되면 진료를 받으세요.</p></div>
+    <div class="pbtm"><button class="btn main big" data-act="tab" data-v="home">홈으로</button></div>`;
+}
+function vLog() {
+  const now = new Date(); if (!S.month) S.month = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+  const [y, m] = S.month.split('-').map(Number), first = new Date(y, m - 1, 1), nd = new Date(y, m, 0).getDate();
+  let cells = WD.map(w => `<div class="w">${w}</div>`).join('') + '<div></div>'.repeat(first.getDay()), cnt = 0;
+  for (let d = 1; d <= nd; d++) {
+    const k = y + '-' + pad(m) + '-' + pad(d), st = dayStatus(k); if (st) cnt++;
+    cells += `<div class="c ${st === 'done' ? 'on' : st} ${k === today() ? 'td' : ''}" aria-label="${d}일 ${st === 'done' ? '완료' : st === 'part' ? '일부' : ''}">${d}<small>${st === 'done' ? '✓' : st === 'part' ? '△' : ''}</small></div>`;
+  }
+  const list = D.sessions.filter(s => s.d.startsWith(S.month)).slice().reverse();
+  const isCur = S.month === now.getFullYear() + '-' + pad(now.getMonth() + 1);
+  return `<h1 class="h1">운동 기록</h1>
+    <div class="card"><div class="row" style="align-items:center"><button class="btn quiet" style="flex:none;width:64px" data-act="mon" data-d="-1" aria-label="이전 달">◀</button>
+      <div class="center h2">${y}년 ${m}월</div><button class="btn quiet" style="flex:none;width:64px" data-act="mon" data-d="1" ${isCur ? 'disabled' : ''} aria-label="다음 달">▶</button></div>
+      <div class="cal">${cells}</div><p class="mt"><b>이번 달 ${cnt}일</b> 운동했습니다. <span class="sub small">✓ 끝까지 · △ 일부</span></p></div>
+    ${list.length ? list.map((s, i) => { const dn = s.items.filter(x => x.r === 'done').length, dt = new Date(s.d); return `
+      <details><summary><span>${dt.getMonth() + 1}월 ${dt.getDate()}일(${WD[dt.getDay()]}) ${esc(s.t)}<br><span class="sub small">${TYPE_NAME[s.type]} · ${dn}가지 함${s.end ? '' : ' · 중간에 그만둠'}</span></span></summary>
+      <div class="body"><ul>${s.items.map(it => `<li>${it.r === 'done' ? '✓' : '–'} ${EX[it.id].name} ${it.r === 'done' ? '' : '(건너뜀)'}</li>`).join('')}</ul></div></details>`; }).join('')
+      : '<p class="sub mt2 center">이 달에는 기록이 없습니다.</p>'}
+    <div class="card"><h2 class="h2">한 달 점검 <span class="tag">선택</span></h2>
+      <p class="sub small mt">한 달에 한 번, 같은 시간대에 재서 적어 두면 변화를 볼 수 있습니다. 종아리는 의자에 앉아 발바닥을 바닥에 붙이고 가장 굵은 곳을 줄자로 잽니다.</p>
+      ${D.checks.length ? `<ul class="list mt">${D.checks.slice(-6).reverse().map(c => `<li><span>${c.d.slice(2).replace(/-/g, '.')}</span><span style="flex:1">왼 ${c.l}cm · 오른 ${c.r}cm<br><span class="sub small">차이 ${Math.abs(c.l - c.r).toFixed(1)}cm${c.n != null ? ' · 발등 들기 ' + c.n + '회' : ''}</span></span></li>`).join('')}</ul>` : ''}
+      <button class="btn mt" data-act="check">오늘 재서 적기</button></div>`;
+}
+function vGuide() {
+  const sec = (t, b, open) => `<details ${open ? 'open' : ''}><summary>${t}</summary><div class="body">${b}</div></details>`;
+  const a = (u, t) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a></li>`;
+  return `<h1 class="h1">안내</h1>
+    ${sec('바로 119에 연락하거나 응급실로 갈 때', `<p>평소와 다르게 <b>갑자기 달라진 것</b>이 기준입니다.</p><ul>
+      <li>갑자기 한쪽 팔다리 힘이 빠지거나 말이 어눌해질 때</li>
+      <li>발이나 다리가 갑자기 심하게 아프거나, 갑자기 더 차갑고 창백해지거나, 감각과 움직임이 급히 사라질 때</li>
+      <li>소변이 나오지 않거나 새고, 대변 조절이 어렵거나, 사타구니와 항문 주변 감각이 둔해질 때</li>
+      <li>한쪽이든 양쪽이든 다리 힘이 몇 시간에서 하루 사이에 빠르게 빠질 때</li>
+      <li>양쪽 다리에 힘 빠짐이나 저림이 새로 함께 생길 때</li>
+      <li>가슴 통증, 말하기 힘들 만큼 숨이 찰 때, 쓰러질 듯한 어지러움</li></ul>`, true)}
+    ${sec('오늘이나 내일 안에 진료를 받을 때', `<p>응급실이나 당일 외래를 이용합니다.</p><ul>
+      <li>한쪽 종아리가 갑자기 붓고 뜨겁고 아플 때</li>
+      <li>쉴 때나 밤에 발가락·발이 <b>아프면서</b> 발 색이 변하거나 상처가 낫지 않을 때</li>
+      <li>발등을 드는 힘이 며칠에서 2주 사이에 눈에 띄게 더 빠질 때(발이 철썩 떨어지거나 새로 걸려 넘어질 때)</li>
+      <li>허리나 다리 통증이 갑자기 심해지면서 힘이 함께 빠질 때</li></ul>`)}
+    ${sec('운동을 멈추고 쉬어야 할 때', `<ul>
+      <li>운동 중 통증이 생길 때. 이 프로그램은 <b>아프지 않은 범위</b>에서만 합니다.</li>
+      <li>찌릿하게 전기가 오는 느낌이 들거나 저림이 평소보다 뚜렷이 심해질 때</li>
+      <li>다리에 힘이 풀려 자세가 무너지거나 발목이 꺾일 것 같을 때</li>
+      <li>쥐가 날 때(풀고 나서 다음 운동으로 넘어갑니다)</li></ul>
+      <p>운동 뒤 피로나 힘 빠짐이 <b>그날 저녁 생활이나 다음 날까지</b> 이어지면 너무 많이 한 것입니다. 다음에는 횟수를 절반으로 줄입니다.</p>
+      <p><b>며칠 안에 진료를 받을 때</b> — 운동을 줄여도 계속 나빠질 때, 걷다가 종아리가 조이듯 아프고 쉬면 풀리는 일이 되풀이될 때, 발에 상처가 생겼을 때.</p>`)}
+    ${sec('이 프로그램의 짜임', `<p><b>매일 한 번 25분 안팎</b>, 9~10가지 동작을 순서대로 합니다.</p><ul>
+      <li><b>풀기</b> 발목 펌프, 발목 돌리기, 종아리 늘리기</li>
+      <li><b>균형</b> 균형 서기. 다리가 지치기 전에 먼저 합니다.</li>
+      <li><b>깨우기</b> 발등 들기(발끝 끌림), 발 바깥으로 밀기(접질림)</li>
+      <li><b>기르기</b> 뒤꿈치 들기(종아리), 의자에서 일어서기</li>
+      <li><b>허리</b> 무릎 가슴으로 당기기, 허리 바닥에 붙이기(서 있을 때와 밤의 저림)</li></ul>
+      <p><b>힘 기르는 날</b>은 월·수·금입니다. 근육은 쉬는 날에 자라므로 이틀 연속 세게 하지 않습니다. <b>등산한 날과 등산 전날 저녁</b>은 가벼운 날로 합니다. 지친 발목은 더 잘 걸리고 꺾입니다. 가벼운 날의 발등 들기와 발 바깥으로 밀기는 밴드 없이 1단계 양으로 합니다.</p>
+      <p>매일 걷기는 그대로 이어 가세요. 실내 자전거도 허리에 부담이 적은 좋은 운동입니다.</p>`)}
+    ${sec('얼마나 세게, 언제 단계를 올리나', `<ul>
+      <li>끝났을 때 "조금 힘들지만 두세 번은 더 할 수 있다" 정도가 알맞습니다. 힘이 완전히 빠질 때까지 하지 않습니다. 신경이 약해진 근육은 무리하면 회복이 더딜 수 있어 조심스럽게 늘립니다.</li>
+      <li>횟수보다 <b>천천히 내리는 것</b>이 중요합니다. 숨은 참지 말고 힘쓸 때 내쉽니다.</li>
+      <li>한 단계를 <b>2주 이상, 10번 넘게</b> 했고 동작이 쉬우며 다음 날 불편이 없으면 설정에서 한 단계 올립니다. 앱이 저절로 올리지 않습니다.</li>
+      <li>올린 뒤 힘 빠짐이나 저림이 늘면 바로 전 단계로 내립니다.</li>
+      <li><b>균형 단계는 따로</b> 올립니다. 균형은 힘보다 천천히 늘고, 넘어질 위험이 있기 때문입니다.</li>
+      <li>근육을 기르려면 단백질도 필요합니다. 끼니마다 고기·생선·달걀·두부 같은 단백질 반찬을 챙기세요. 보통 하루에 체중 1kg당 1.0~1.2g이 권장됩니다. 콩팥이 좋지 않다는 말을 들은 적이 있으면 먼저 의사와 상의합니다.</li></ul>`)}
+    ${sec('접질림을 줄이는 생활 수칙', `<ul>
+      <li>산길과 울퉁불퉁한 길에서는 <b>끈으로 조이는 발목 보호대</b>(또는 단단한 지지대가 든 보호대)를 찹니다. 접질린 적이 있는 사람의 재발을 줄인다는 근거가 있는 방법입니다. 발가락이 더 저리거나 차가워지거나 색이 변하지 않을 만큼만 조이고, 쉴 때는 느슨하게 풉니다. 벗은 뒤 눌린 자국과 피부를 살핍니다.</li>
+      <li>내리막에서는 <b>스틱 두 개</b>를 몸 가까이 짚고 보폭을 줄입니다. 산에서 넘어지는 일은 대부분 내려올 때 생깁니다.</li>
+      <li>목이 높은 등산화만으로 접질림이 막힌다는 근거는 뚜렷하지 않습니다. 발에 잘 맞고 바닥이 닳지 않은 신발이 더 중요합니다. 바깥쪽과 뒤꿈치가 닳으면 바꿉니다.</li>
+      <li>다리가 지친 하산길에 가장 잘 접질립니다. 내려오기 전에 쉬고, 험한 길은 피합니다.</li>
+      <li>발끝이 자주 걸리면 발끝을 들어 주는 <b>발목 보조기</b>라는 방법이 따로 있습니다. 맞춤이 필요해 재활의학과에서 상담합니다.</li>
+      <li>집 안의 걸리는 물건과 전선을 치우고 밤에는 조명을 켭니다. 계단은 난간을 잡습니다.</li></ul>`)}
+    ${sec('밤 저림을 덜기 위한 수칙', `<ul>
+      <li><b>다리를 꼬고 앉지 않습니다.</b> 쪼그려 앉거나 무릎 꿇는 자세도 줄입니다. 무릎 바깥쪽 바로 아래로 신경이 얕게 지나가 눌리기 쉽습니다.</li>
+      <li>허리가 살짝 구부러진 자세가 편합니다. 옆으로 누울 때는 <b>무릎 사이에 베개</b>를, 바로 누울 때는 <b>무릎 밑에 베개</b>를 둡니다. 엎드려 자지 않습니다.</li>
+      <li>무릎 바깥쪽이 침대 모서리나 딱딱한 곳에 눌린 채 자지 않습니다.</li>
+      <li>오래 서 있을 때는 한 발을 낮은 받침에 번갈아 올리고, 자주 자세를 바꿉니다.</li>
+      <li>자기 전에 '무릎 가슴으로 당기기'를 한 번 더 해도 좋습니다.</li>
+      <li>저림이 아니라 <b>통증</b>으로 깨기 시작하거나, 다리를 침대 밖으로 내려야 편해진다면 진료를 받으세요.</li></ul>`)}
+    ${sec('발 살피기', `<ul>
+      <li>감각이 둔한 발은 상처가 나도 모를 수 있습니다. 하루 한 번, 그리고 등산 뒤에 발바닥·발가락 사이·새끼발가락 쪽을 봅니다. 신발 안에 돌이 없는지도 확인합니다.</li>
+      <li>찜질팩, 전기장판, 난로, 뜨거운 물에 발을 직접 대지 않습니다. 물 온도는 손으로 확인합니다. 발이 차면 양말로 덥힙니다.</li>
+      <li>발톱은 깊이 자르지 말고 줄로 다듬습니다. 굳은살을 칼로 깎지 않습니다.</li>
+      <li>상처가 잘 낫지 않거나 발 색이 변하면 진료를 받습니다.</li></ul>`)}
+    ${sec('이 프로그램에서 하지 않는 것', `<ul>
+      <li><b>공이나 도구로 종아리 바깥쪽 두드리기</b> — 근육이나 신경이 살아난다는 근거를 찾지 못했습니다. 해가 된다는 근거도 없지만, 무릎 바깥쪽 바로 아래 튀어나온 뼈 주변은 신경이 얕게 지나가므로 조심하는 뜻에서 두드리거나 누르지 않습니다. 감각이 둔한 곳도 피합니다. 종아리 살이 두꺼운 곳을 가볍게 푸는 정도는 괜찮습니다.</li>
+      <li><b>모래주머니를 발목에 차고 걷기</b> — 발끝이 더 끌려 걸려 넘어지기 쉽습니다.</li>
+      <li><b>방석이나 흔들리는 판 위에 서기, 눈 감고 서기</b> — 혼자 할 때는 넘어질 위험이 큽니다.</li>
+      <li><b>허리를 뒤로 젖히는 운동</b> — 허리 신경 통로가 좁은 경우 저림이 심해질 수 있습니다.</li>
+      <li><b>다리를 쭉 펴고 신경을 당기는 스트레칭</b> — 힘이 약해진 경우의 안전성이 확인되지 않았습니다.</li></ul>`)}
+    ${sec('기대할 수 있는 것과 한계', `<p>꾸준히 하면 <b>남아 있는 근육의 힘, 발목 조절, 균형</b>은 좋아질 수 있고, 접질림과 발끝 걸림을 줄이는 데 도움이 됩니다. 보통 6~12주는 해야 차이를 느낍니다.</p>
+      <p>줄어든 종아리 <b>둘레</b>는 일부 돌아올 수 있지만, 오래된 신경 문제가 원인이라면 양쪽이 똑같아지기는 어렵습니다. 신경이 닿는 근육은 운동으로 굵어지지만, 신경이 끊긴 부분은 운동만으로 되살아나지 않습니다. 그래서 둘레보다 <b>뒤꿈치 들기 횟수와 접질림 횟수</b>가 더 좋은 잣대입니다.</p>
+      <p>이 프로그램의 횟수와 시간은 일반 재활 안내서의 관례를 조심스럽게 옮긴 것으로, 개인 진찰을 거친 처방이 아닙니다.</p>
+      <p><b>8~12주를 꾸준히 했는데도 나아지지 않거나 더 나빠지면</b> 운동을 늘리지 말고 진료를 받으세요.</p>`)}
+    ${sec('병원에서 확인하면 좋은 것', `<p>이 앱은 진료를 대신하지 않습니다. 다리 힘이 서서히 빠지거나 근육이 줄어드는 경우에는 진찰이 권고됩니다. 원인에 따라 치료가 달라질 수 있고, 미룰수록 되돌릴 수 있는 폭이 줄 수 있습니다.</p><ul>
+      <li><b>근전도·신경전도 검사</b>(재활의학과·신경과) — 허리 신경 문제인지 무릎 아래 신경 문제인지 구분합니다.</li>
+      <li><b>허리 MRI</b> — 신경이 눌린 정도를 봅니다.</li>
+      <li><b>발목-팔 혈압 비교 검사(ABI)</b> — 발이 차거나 발톱이 더디 자라거나 상처가 더디 나을 때 혈액 순환을 확인하는 간단한 검사입니다.</li>
+      <li>재활의학과에서 <b>운동 자세와 강도</b>를 한 번 점검받으면 이 프로그램을 더 안전하게 쓸 수 있습니다.</li></ul>`)}
+    ${sec('참고한 자료', `<p class="sub small">누르면 인터넷 창이 열립니다. 영문 자료가 많습니다.</p><ul>
+      ${a('https://www.kdca.go.kr/bbs/kdca/47/218711/artclView.do', '질병관리청 · 노인 낙상 예방 운동 프로그램(영상)')}
+      ${a('https://www.orthoinfo.org/en/recovery/foot-and-ankle-conditioning-program/', '미국정형외과학회 · 발과 발목 운동 프로그램(그림)')}
+      ${a('https://www.nhs.uk/conditions/foot-drop/', '영국 NHS · 발처짐 안내')}
+      ${a('https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/balance-exercises/', '영국 NHS · 균형 운동(사진)')}
+      ${a('https://leedscommunityhealthcare.nhs.uk/our-services-a-z/musculoskeletal-msk/back-problems/known-and-diagnosed-back-problems/spinal-stenosis/', '영국 리즈 NHS · 척추관협착증 운동')}
+      ${a('https://www.nhs.uk/conditions/peripheral-arterial-disease-pad/', '영국 NHS · 말초동맥질환 안내')}</ul>`)}
+    <p class="sub small mt2 center">매일재활 ${VERSION} · 기록은 이 기기에만 저장됩니다</p>`;
+}
+function vSet() {
+  const st = D.settings;
+  return `<h1 class="h1">설정</h1>
+    <div class="card"><p class="h2">글자 크기</p><div class="seg mt">${['보통', '크게', '아주 크게'].map((n, i) => `<button data-act="font" data-i="${i}" aria-pressed="${st.font === i}">${n}</button>`).join('')}</div></div>
+    <div class="card"><p class="h2">음성 안내</p>
+      <div class="seg mt"><button data-act="voice" data-on="1" aria-pressed="${st.voice}">켜기</button><button data-act="voice" data-on="0" aria-pressed="${!st.voice}">끄기</button></div>
+      <p class="mt">말하는 빠르기</p><div class="seg mt">${[[0.85, '천천히'], [0.95, '보통'], [1.05, '빠르게']].map(([r, n]) => `<button data-act="rate" data-r="${r}" aria-pressed="${st.rate === r}">${n}</button>`).join('')}</div>
+      <button class="btn mt" data-act="testVoice">🔊 음성 들어 보기</button>
+      <p class="mt">운동 설명</p><div class="seg mt"><button data-act="brief" data-on="0" aria-pressed="${!st.brief}">자세히</button><button data-act="brief" data-on="1" aria-pressed="${st.brief}">짧게</button></div>
+      <p class="sub small mt">동작이 익숙해지면 '짧게'로 바꾸세요. 운동 이름만 말하고 바로 시작해 5분쯤 줄어듭니다.</p>
+      <p class="mt">효과음(시작·끝 알림 소리)</p><div class="seg mt"><button data-act="sfx" data-on="1" aria-pressed="${st.sfx}">켜기</button><button data-act="sfx" data-on="0" aria-pressed="${!st.sfx}">끄기</button></div></div>
+    <div class="card"><p class="h2">집중할 발</p><div class="seg mt">${[['L', '왼발'], ['R', '오른발'], ['B', '양쪽']].map(([k, n]) => `<button data-act="side" data-k="${k}" aria-pressed="${st.side === k}">${n}</button>`).join('')}</div></div>
+    <div class="card"><p class="h2">운동 단계</p><p class="sub small">한 단계를 2주 이상, 끝까지 한 날이 10일을 넘어야 올릴 수 있습니다. 내리는 것은 언제든 됩니다. 힘 빠짐이나 저림이 늘면 내립니다.</p>
+      ${[1, 2, 3].map(l => `<button class="check" data-act="level" data-l="${l}" aria-pressed="${st.level === l}"><span class="box">✓</span><span>${LEVEL_NAME[l]}<br><span class="sub small">${['앉아서 하는 동작 위주로 자세를 익힙니다.', '서서 뒤꿈치 들기와 밴드 운동을 더합니다.', '횟수와 세트를 늘립니다.'][l - 1]} 힘 기르는 날 약 ${estMin('strong', l)}분</span></span></button>`).join('')}</div>
+    <div class="card"><p class="h2">균형 단계</p><p class="sub small">균형 서기는 따로 올립니다. 지금 자세로 20초를 양쪽 모두 흔들림 없이 설 수 있고, 2주 이상 했을 때만 올립니다.</p>
+      ${[1, 2, 3].map(l => `<button class="check" data-act="bal" data-l="${l}" aria-pressed="${st.bal === l}"><span class="box">✓</span><span>${l}단계 · ${BAL_NAME[l]}<br><span class="sub small">${['한 발을 반 걸음 앞에 두고 섭니다.', '두 발을 앞뒤 한 줄로 놓고 섭니다.', '손가락 끝을 싱크대에 댄 채 한 발로 섭니다.'][l - 1]}</span></span></button>`).join('')}</div>
+    <div class="card"><p class="h2">매일 알림 맞추기</p>
+      <p class="mt">아이폰의 <b>시계</b> 앱 → <b>알람</b> → <b>＋</b> → 운동할 시간(예: 오후 7:00) → 반복 <b>매일</b> → 레이블 <b>매일재활</b> → 저장.</p>
+      <p class="sub small mt">이 앱은 인터넷 서버를 쓰지 않으므로 알림은 휴대전화 기본 알람으로 맞춥니다.</p></div>
+    <div class="card"><p class="h2">운동 중 화면이 꺼질 때</p>
+      <p class="mt">운동하는 동안 화면이 켜져 있도록 앱이 요청합니다. 그래도 꺼지면 아이폰 <b>설정</b> → <b>디스플레이 및 밝기</b> → <b>자동 잠금</b>을 <b>5분</b>으로 바꾸세요.</p></div>
+    <div class="card"><p class="h2">기록 보관</p><p class="sub small">휴대전화를 바꾸거나 앱을 지우기 전에 기록을 글자로 내보내 휴대전화의 메모 앱에 붙여 두세요. 메신저나 메일에 붙이면 그 서비스에 기록이 남습니다.</p>
+      <button class="btn mt" data-act="export">기록 내보내기</button><button class="btn quiet mt" data-act="import">기록 불러오기</button>
+      <button class="btn warn mt" data-act="wipe">모든 기록 지우기</button></div>
+    <p class="sub small mt2 center">매일재활 ${VERSION}</p>`;
+}
+
+/* ------------------------- 운동 진행 ------------------------- */
+function beginSession(type, half) {
+  const now = new Date();
+  P.ses = { d: today(), t: pad(now.getHours()) + ':' + pad(now.getMinutes()), type, lvl: D.settings.level, end: false, items: [], plan: ROUTINE[type].slice() };
+  P.half = !!half; D.cur = P.ses; save(); P.i = 0; enterPlay();
+}
+function resumeSession(half) {
+  P.ses = D.cur; P.ses.lvl = D.settings.level; P.half = !!half;
+  const i = P.ses.plan.findIndex(id => !P.ses.items.find(x => x.id === id));
+  P.i = i < 0 ? P.ses.plan.length - 1 : i; enterPlay();
+}
+function enterPlay() { P.active = true; P.paused = false; Sfx.unlock(); Wake.on(); Voice.pick(); go('play'); }
+function setPaused(v) {
+  P.paused = v; if (v) Voice.stop();
+  const st = document.getElementById('stage'); if (st) st.classList.toggle('paused', v);
+  const b = document.getElementById('pauseBtn'); if (b) b.textContent = v ? '▶ 계속하기' : 'Ⅱ 잠깐 멈춤';
+}
+function setText(id, t) { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; }
+// 지금까지 확인한 운동을 기록에 넣는다. 같은 회차는 한 건으로 합친다. 한 가지도 하지 않았으면 넣지 않는다.
+function commit(ses) {
+  const items = ses.plan.map(id => ses.items.find(x => x.id === id)).filter(Boolean);
+  D.sessions = D.sessions.filter(x => !(x.d === ses.d && x.t === ses.t));
+  if (!items.some(i => i.r === 'done')) return;
+  D.sessions.push({ d: ses.d, t: ses.t, type: ses.type, lvl: ses.lvl, end: ses.end === true, items: items.map(i => ({ id: i.id, r: i.r })) });
+  D.sessions.sort((a, b) => (a.d + a.t < b.d + b.t ? -1 : a.d + a.t > b.d + b.t ? 1 : 0));
+  if (!D.settings.levelSince) D.settings.levelSince = ses.d;
+  if (!D.settings.balSince) D.settings.balSince = ses.d;
+}
+// 확인할 때마다 바로 저장한다(앱을 그냥 닫아도 기록이 남도록).
+function record(r) {
+  const id = P.ses.plan[P.i], it = P.ses.items.find(x => x.id === id);
+  if (it) it.r = r; else P.ses.items.push({ id, r });
+  D.cur = P.ses; commit(P.ses); return save();
+}
+function nextExercise() {
+  if (P.i + 1 >= P.ses.plan.length) return finishSession(true);
+  P.i++; go('play');
+}
+function finishSession(end) {
+  if (P.run) P.run.dead = true; Voice.stop(); Wake.off(); P.active = false; P.paused = false;
+  const ses = P.ses; ses.end = !!end;
+  commit(ses);
+  D.cur = (!end && ses.items.length) ? ses : null;
+  const okSave = save();
+  S.last = { plan: ses.plan.slice(), items: ses.items.slice() }; S.pre = PRE0(); S.type = null; S.resume = false;
+  go('done');
+  if (!okSave) toast('이 기기에 기록을 저장하지 못했습니다. 사파리의 개인정보 보호 모드를 끄고 다시 열어 주세요.');
+  else if (end && ses.items.some(i => i.r === 'done')) Voice.quick('오늘 운동을 마쳤습니다. 수고하셨습니다.');
+}
+async function startExercise() {
+  if (P.run) P.run.dead = true;
+  const run = { dead: false, introDone: false, go: null, ready: null }; P.run = run; P.paused = false; P.t0 = performance.now();
+  const ses = P.ses, id = ses.plan[P.i], sp = spec(id, ses.type), ex = sp.ex, p = sp.p, anim = sp.anim, words = sp.words;
+  const blocks = buildBlocks(sp, P.half), weak = isBoth() ? null : weakKey();
+  const prevPos = P.i > 0 ? spec(ses.plan[P.i - 1], ses.type).pos : null;
+  const A = { u: 0, side: anim.r === 'top' ? weak : null, demo: true }; // 그림 상태
+  const t0 = performance.now(); let demoT = 0, lastDraw = 0;
+  const cyc = p.mode === 'reps' ? p.up + p.hold + p.down + p.gap : 4;
+  (function loop() {
+    if (run.dead) return;
+    const now = performance.now();
+    if (now - lastDraw > 30) {
+      const dt = (now - (lastDraw || now)) / 1000; lastDraw = now;
+      if (A.demo && !P.paused) {
+        demoT += dt;
+        if (p.mode === 'reps') { const c = demoT % cyc; A.u = anim.kind === 'circle' ? (c / cyc) : c < p.up ? ease(c / p.up) : c < p.up + p.hold ? 1 : c < p.up + p.hold + p.down ? 1 - ease((c - p.up - p.hold) / p.down) : 0; }
+        else A.u = Math.min(1, ease(Math.min(1, (demoT % 6) / 2)));
+      }
+      drawAnim(anim, A.u, (now - t0) / 1000, A.side);
+    }
+    tick(loop);
+  })();
+  const bt = document.getElementById('pbtm');
+  try {
+    /* 1) 설명: 한 문장씩 보여 주고 읽는다 */
+    P.stage = 'intro'; setText('badge', '설명'); setText('phase', ex.name); setText('count', doseText(sp) + (P.half ? ' → 오늘은 절반' : ''));
+    bt.innerHTML = ctrlHtml(`<button class="btn" data-act="go">설명 건너뛰고 바로 시작</button>`);
+    const iRun = { get dead() { return run.dead || run.introDone; } };
+    const line = async (cap, text) => { setText('cue', cap); await Voice.say(text || cap, iRun); };
+    const intro = (async () => {
+      await line(sp.where + ', ' + sp.equip, `${ex.name}. ${sp.where} 합니다.`);
+      if (P.half) await line('오늘은 절반만 합니다.');
+      for (const s of sentences(sp.note)) await line(s);
+      if (D.settings.brief) return; // 짧은 설명: 이름과 이 단계 안내만
+      for (const h of sp.how) await line(h);
+      for (const s of sentences(ex.avoid)) await line('주의: ' + s, s);
+      if (ex.easy && sp.L === 1) for (const s of sentences(ex.easy)) await line(s);
+    })();
+    await Promise.race([intro.then(() => {}, () => {}), new Promise(r => { run.go = r; })]);
+    if (run.dead) throw ABORT;
+    run.introDone = true; Voice.stop();
+    /* 2) 자리 잡기: 자세가 바뀌거나 서서 하는 운동은 직접 눌러야 시작한다 */
+    if ((P.i > 0 && sp.pos !== prevPos) || sp.pos === 'stand') {
+      P.stage = 'gate'; P.t0 = performance.now(); setText('badge', '자리 잡기'); setText('phase', '자리를 잡으세요'); setText('count', '');
+      setText('cue', sp.where + ' 합니다. 준비되면 눌러 주세요.');
+      bt.innerHTML = ctrlHtml(`<button class="btn main big" data-act="ready">준비됐습니다</button>`);
+      Voice.quick('자리를 잡고, 준비되면 준비됐습니다를 눌러 주세요.');
+      await Promise.race([new Promise(r => { run.ready = r; }), wait(36e5 * SPEED, null, run)]);
+      if (run.dead) throw ABORT;
+    }
+    /* 3) 준비 */
+    const far = sp.pos === 'lie' || sp.pos === 'floor', lead = far ? 10 : 5; // 누워서 하는 운동은 눕는 시간을 더 준다
+    P.stage = 'ready'; setText('badge', '준비'); setText('phase', '준비');
+    bt.innerHTML = ctrlHtml();
+    setText('cue', p.mode === 'hold' ? '자세를 잡으세요. 곧 시작합니다.' : '자세를 잡으세요. 구령에 맞춰 천천히 따라 합니다.');
+    Voice.quick(far ? '열을 센 뒤 시작합니다.' : '준비하세요.');
+    await wait(lead * 1000, (f, left) => setText('count', Math.ceil(left / 1000) + ''), run);
+    /* 4) 수행 */
+    A.demo = false;
+    for (let bi = 0; bi < blocks.length; bi++) {
+      const b = blocks[bi];
+      if (b.k === 'rest') {
+        P.stage = 'rest'; A.u = 0; const nb = blocks[bi + 1];
+        const msg = b.swap && nb && nb.side ? '발을 바꿉니다. ' + cueFor(sp, nb.side) : b.sec + '초 쉽니다. 숨을 고르세요.';
+        setText('badge', '쉬기'); setText('phase', b.swap ? '발 바꾸기' : '잠깐 쉬기'); setText('cue', msg);
+        if (nb && nb.side && anim.r === 'top') A.side = nb.side;
+        Voice.quick(msg);
+        let warned = false;
+        await wait(b.sec * 1000, (f, left) => {
+          setText('count', Math.ceil(left / 1000) + '초');
+          if (!warned && b.sec >= 15 && left <= 5200) { warned = true; setText('cue', '곧 다시 시작합니다. 자세를 잡으세요.'); Voice.quick('곧 다시 시작합니다.'); }
+        }, run);
+        continue;
+      }
+      if (anim.r === 'top') A.side = b.side || (p.sides === 'both' ? null : A.side);
+      const cue = cueFor(sp, b.side);
+      setText('badge', [b.side ? (/쪽/.test(sp.sideCue) ? sideWord(b.side) : sideName(b.side)) : '', b.sets > 1 ? b.set + ' / ' + b.sets + '세트' : ''].filter(Boolean).join(' · ') || '운동');
+      if (b.k === 'hold') {
+        P.stage = 'work'; setText('phase', words.hold || '유지'); setText('cue', cue || sp.how[sp.how.length - 1]); setText('count', b.sec + '초');
+        Sfx.beep(660, 180); A.u = 1;
+        await Voice.say((cue ? cue + ' ' : '') + `${b.sec}초 유지합니다. 시작.`, run, 1200);
+        let said5 = false;
+        await wait(b.sec * 1000, (f, left) => {
+          setText('count', Math.ceil(left / 1000) + '초');
+          if (!said5 && left <= 5200 && b.sec >= 15) { said5 = true; Voice.quick('5초 남았습니다.'); }
+        }, run);
+        Sfx.beep(880, 260); Voice.quick('풀어 주세요.'); setText('phase', '풀기'); await wait(1500, null, run);
+        continue;
+      }
+      P.stage = 'work'; setText('phase', '시작합니다'); setText('count', b.reps + '회'); if (cue) setText('cue', cue);
+      await Voice.say((b.side ? cue + ' ' : '') + (b.sets > 1 ? `${ORD[b.set - 1]} 번째 세트. ` : '') + '시작합니다.', run, 900);
+      const long = b.p.hold >= 4; // 오래 버티는 동작은 매번 '풀고'를 말해 준다(화면을 보지 않아도 알 수 있게)
+      for (let r = 1; r <= b.reps; r++) {
+        setText('count', r + ' / ' + b.reps + '회');
+        const guide = r <= 2 && b.set === 1; // 처음 두 번은 동작 구령, 그 뒤로는 숫자만
+        setText('phase', words.up); setText('cue', sp.how[1] || '');
+        Voice.quick(guide ? words.up : (NUM[r] || String(r)));
+        if (r === 1) Sfx.beep(660, 120);
+        await wait(b.p.up * 1000, f => { A.u = anim.kind === 'circle' ? f : ease(f); }, run);
+        if (b.p.hold > 0) {
+          setText('phase', words.hold || words.up); if (guide && words.hold && b.p.hold >= 2 && !long) Voice.quick(words.hold);
+          await wait(b.p.hold * 1000, null, run);
+        }
+        if (b.p.down > 0) {
+          setText('phase', words.down); setText('cue', long ? '힘을 풀고 숨을 고릅니다.' : (sp.how[2] || ''));
+          if (long) { Voice.quick('풀고'); Sfx.beep(520, 120); } else if (guide && words.down && b.p.down >= 2) Voice.quick(words.down);
+          await wait(b.p.down * 1000, f => { A.u = 1 - ease(f); }, run);
+        }
+        if (b.p.gap > 0) await wait(b.p.gap * 1000, null, run);
+      }
+      Sfx.beep(880, 260);
+    }
+    /* 5) 직접 확인 */
+    A.demo = true; askDone(ex);
+  } catch (e) { if (e !== ABORT) { console.error(e); if (!run.dead) askDone(ex); } }
+}
+function askDone(ex) {
+  P.stage = 'confirm'; P.t0 = performance.now(); setPaused(false);
+  setText('badge', '확인'); setText('phase', '이 운동을 하셨나요?'); setText('count', ''); setText('cue', '직접 눌러야 기록됩니다.');
+  const bt = document.getElementById('pbtm'); if (!bt) return;
+  bt.innerHTML = `<button class="btn main big" data-act="did">✓ 했습니다</button>
+    <div class="row mt"><button class="btn quiet" data-act="again">↻ 한 번 더</button><button class="btn quiet" data-act="notdid">안 했습니다</button></div>`;
+  Voice.quick(ex.name + ' 끝. 하셨으면 했습니다를 눌러 주세요.');
+}
+
+/* ------------------------- 알림창 ------------------------- */
+function modal(html) { $('#modal').innerHTML = `<div class="modal" role="dialog" aria-modal="true"><div class="sheet">${html}</div></div>`; }
+function closeModal() { $('#modal').innerHTML = ''; }
+function toast(msg) { modal(`<p style="font-weight:700">${esc(msg)}</p><button class="btn main mt" data-act="close">확인</button>`); }
+
+/* ------------------------- 누르기 처리 ------------------------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act, st = D.settings;
+  Sfx.unlock();
+  // 화면이 바뀐 직후의 연속 누름은 무시한다(바로 다음 화면의 버튼이 눌리는 것을 막는다).
+  if (P.active && ['go', 'ready', 'skip', 'prev', 'did', 'notdid', 'again'].includes(a) && performance.now() - (P.t0 || 0) < 450 / SPEED) return;
+  switch (a) {
+    case 'tab': if (P.active) return; if (b.dataset.v === 'home') S.pre = PRE0(); go(b.dataset.v); break;
+    case 'ob': S.ob = +b.dataset.n; render(); break;
+    case 'obDone': st.onboarded = true; save(); Voice.stop(); go('home'); break;
+    case 'side': st.side = b.dataset.k; save(); render(); break;
+    case 'font': st.font = +b.dataset.i; save(); render(); break;
+    case 'voice': st.voice = b.dataset.on === '1'; save(); if (!st.voice) Voice.stop(); render(); break;
+    case 'sfx': st.sfx = b.dataset.on === '1'; save(); render(); if (st.sfx) Sfx.beep(660, 180); break;
+    case 'rate': st.rate = +b.dataset.r; save(); render(); break;
+    case 'brief': st.brief = b.dataset.on === '1'; save(); render(); break;
+    case 'testVoice': {
+      Voice.pick(); const was = st.voice; st.voice = true;
+      if (!Voice.ok()) { toast('이 기기에서는 음성 안내를 쓸 수 없습니다. 자막으로 안내합니다.'); st.voice = was; break; }
+      Voice.quick('안녕하세요. 매일재활입니다. 이 목소리로 운동을 안내합니다.'); st.voice = was; break; }
+    case 'level': case 'bal': {
+      const key = a === 'level' ? 'level' : 'bal', sinceKey = a === 'level' ? 'levelSince' : 'balSince', l = +b.dataset.l;
+      if (l === st[key]) break;
+      if (l > st[key]) { // 올릴 때만 조건을 본다
+        if (l > st[key] + 1) { toast('단계는 한 번에 하나씩만 올립니다.'); break; }
+        const r = raiseInfo(st[sinceKey]);
+        if (!r.ok) { toast(`지금 단계를 2주 이상, 끝까지 한 날이 10일을 넘은 뒤에 올릴 수 있습니다. 지금은 ${r.days}일째, ${r.n}일 했습니다.`); break; }
+      }
+      st[key] = l; st[sinceKey] = today(); save(); render(); break; }
+    case 'type': S.type = b.dataset.t; render(); break;
+    case 'list': go('list'); break;
+    case 'begin': D.cur = null; S.resume = false; go('pre'); break;
+    case 'resume': S.resume = true; go('pre'); break;
+    case 'pre': S.pre[+b.dataset.i] = !S.pre[+b.dataset.i]; render(); break;
+    case 'start': case 'startHalf': {
+      const half = a === 'startHalf';
+      if (S.resume) { if (D.cur && D.cur.d === today()) resumeSession(half); else { S.resume = false; go('home'); } }
+      else beginSession(S.type || recType(new Date()), half);
+      break; }
+    case 'ready': if (P.run && P.run.ready) P.run.ready(); break;
+    case 'pause': setPaused(!P.paused); break;
+    case 'go': if (P.run && P.run.go) P.run.go(); break;
+    case 'skip': { const it = P.ses.items.find(x => x.id === P.ses.plan[P.i]); if (!it || it.r !== 'done') record('skip'); nextExercise(); break; } // 이미 한 운동은 '넘기기'로 지워지지 않는다
+    case 'prev': if (P.i > 0) { P.i--; go('play'); } break;
+    case 'did': record('done'); nextExercise(); break;
+    case 'notdid': record('skip'); nextExercise(); break;
+    case 'again': go('play'); break;
+    case 'quit': setPaused(true);
+      modal(`<h2 class="h2">운동을 그만할까요?</h2><p class="mt sub">지금까지 '했습니다'를 누른 운동만 기록됩니다. 오늘 안에 다시 열면 이어서 할 수 있습니다.</p>
+        <button class="btn main mt" data-act="close" data-resume="1">계속 운동하기</button><button class="btn warn mt" data-act="quitYes">그만하기</button>`); break;
+    case 'quitYes': closeModal(); finishSession(false); break;
+    case 'close': closeModal(); window.scrollTo(0, 0); if (b.dataset.resume && P.active) setPaused(false); break;
+    case 'mon': { const [y, m] = S.month.split('-').map(Number), d = new Date(y, m - 1 + (+b.dataset.d), 1); S.month = d.getFullYear() + '-' + pad(d.getMonth() + 1); render(); break; }
+    case 'export': {
+      const txt = JSON.stringify({ app: 'maeil-rehab', v: 1, settings: st, sessions: D.sessions, checks: D.checks });
+      modal(`<h2 class="h2">기록 내보내기</h2><p class="sub small mt">아래 글자를 모두 복사해 메모장에 붙여 두세요.</p><textarea id="exp" readonly>${esc(txt)}</textarea>
+        <button class="btn main mt" data-act="copy">복사하기</button><button class="btn quiet mt" data-act="close">닫기</button>`); break; }
+    case 'copy': { const t = $('#exp'); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+      if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => { b.textContent = '복사했습니다 ✓'; }, () => { if (ok) b.textContent = '복사했습니다 ✓'; }); else if (ok) b.textContent = '복사했습니다 ✓'; break; }
+    case 'import': modal(`<h2 class="h2">기록 불러오기</h2><p class="sub small mt">내보냈던 글자를 붙여 넣으세요. 지금 기록은 불러온 기록으로 바뀝니다.</p><textarea id="imp" placeholder="여기에 붙여 넣기"></textarea>
+        <button class="btn main mt" data-act="importGo">불러오기</button><button class="btn quiet mt" data-act="close">닫기</button>`); break;
+    case 'importGo': {
+      let d = null; try { d = JSON.parse($('#imp').value); } catch (e2) {}
+      const o = d && d.app === 'maeil-rehab' ? sanitize(d) : null;
+      if (!o) { toast('불러올 수 없는 글자입니다. 내보낸 글자를 처음부터 끝까지 붙여 넣었는지 확인하세요.'); break; }
+      o.settings.onboarded = true; o.cur = null; D = o; save(); closeModal(); render(); toast('기록 ' + D.sessions.length + '건을 불러왔습니다.'); break; }
+    case 'check': modal(`<h2 class="h2">한 달 점검</h2>
+        <label class="f">왼쪽 종아리 둘레(cm)<input class="in" id="ckL" inputmode="decimal" placeholder="예: 35.0"></label>
+        <label class="f">오른쪽 종아리 둘레(cm)<input class="in" id="ckR" inputmode="decimal" placeholder="예: 35.0"></label>
+        <label class="f">발등 들기 횟수(선택)<input class="in" id="ckN" inputmode="numeric" placeholder="집중할 발로 끝까지 든 횟수"></label>
+        <p class="sub small mt">발등 들기는 의자에 앉아 뒤꿈치를 붙인 채, 높이가 떨어지기 전까지 센 횟수입니다. 최대 30회까지만 셉니다.</p>
+        <button class="btn main mt" data-act="checkSave">저장</button><button class="btn quiet mt" data-act="close">닫기</button>`); break;
+    case 'checkSave': {
+      const f = id => parseFloat(String($('#' + id).value).replace(',', '.'));
+      const l = f('ckL'), r = f('ckR'), nRaw = $('#ckN').value.trim(), n = nRaw === '' ? null : Math.round(f('ckN'));
+      if (!(l >= 15 && l <= 70 && r >= 15 && r <= 70) || (n != null && !(n >= 0 && n <= 99))) { $('#ckL').focus(); b.textContent = '숫자를 다시 확인하세요'; break; }
+      D.checks = D.checks.filter(c => c.d !== today()); D.checks.push({ d: today(), l: Math.round(l * 10) / 10, r: Math.round(r * 10) / 10, n });
+      save(); closeModal(); render(); break; }
+    case 'revOk': st.rev = true; save(); render(); break;
+    case 'wipe': modal(`<h2 class="h2">모든 기록을 지울까요?</h2><p class="sub mt">되돌릴 수 없습니다. 설정은 그대로 둡니다.</p><button class="btn warn mt" data-act="wipeYes">지우기</button><button class="btn main mt" data-act="close">취소</button>`); break;
+    case 'wipeYes': D.sessions = []; D.checks = []; D.cur = null; D.settings.levelSince = null; D.settings.balSince = null; save(); closeModal(); render(); break;
+  }
+});
+// 두 손가락 확대·두 번 눌러 확대 방지(버튼 오조작 예방). 글자 크기는 설정에서 바꾼다.
+document.addEventListener('gesturestart', e => e.preventDefault());
+window.addEventListener('pagehide', () => { Voice.stop(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+shownDay = today(); staleCur();
+render();
+</script>
+</body>
+</html>
