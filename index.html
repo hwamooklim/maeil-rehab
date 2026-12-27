@@ -955,6 +955,7 @@ function vHome() {
     <div class="note warm"><b>오늘의 한마디</b><p>${TIPS[now.getDate() % TIPS.length]}</p></div>`;
 }
 function vList() {
+  if (!S.type) S.type = recType(new Date());
   return `<div class="ptop"><button class="x" data-act="tab" data-v="home">← 뒤로</button><h1 class="h2">${TYPE_NAME[S.type]} 운동</h1></div>
     ${ROUTINE[S.type].map((id, i) => { const sp = spec(id, S.type), ex = sp.ex; return `
     <details><summary><span>${i + 1}. ${ex.name}<br><span class="sub small">${doseText(sp)}</span></span></summary>
