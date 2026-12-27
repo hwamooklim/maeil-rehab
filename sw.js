@@ -1,7 +1,7 @@
 // 매일재활 오프라인 지원: 처음 열 때 파일을 기기에 보관하고, 이후에는 보관본을 먼저 쓴다.
-const CACHE = 'maeil-rehab-1.0';
+const CACHE = 'maeil-rehab-1.1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('maeil-rehab-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -16,5 +16,6 @@ self.addEventListener('fetch', e => {
   const cached = () => caches.match(nav ? 'index.html' : e.request, { ignoreSearch: true });
   if (!nav) { e.respondWith(net.catch(() => cached().then(r => r || Response.error()))); return; }
   const slow = new Promise(res => setTimeout(res, 3000)).then(() => cached());
-  e.respondWith(Promise.race([net.catch(() => null), slow]).then(r => r || cached()).then(r => r || net));
+  // 서버가 오류 응답을 주면 보관본을 쓴다.
+  e.respondWith(Promise.race([net.then(r => (r && (r.ok || r.type === 'opaqueredirect')) ? r : null, () => null), slow]).then(r => r || cached()).then(r => r || net));
 });
